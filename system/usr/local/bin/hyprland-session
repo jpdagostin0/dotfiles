@@ -1,0 +1,9 @@
+#!/bin/sh
+# Start Hyprland (via start-hyprland watchdog) in its own D-Bus session.
+# Extra args go to Hyprland (e.g. --locked-cmd hyprlock). Output is silenced:
+# Hyprland already logs to $XDG_RUNTIME_DIR/hypr/*/hyprland.log, and printing it on the VT
+# is what flashed log spam between the greeter and the desktop.
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland
+exec >/dev/null 2>&1
+if command -v start-hyprland >/dev/null; then exec dbus-run-session start-hyprland -- "$@"; fi
+exec dbus-run-session Hyprland "$@"

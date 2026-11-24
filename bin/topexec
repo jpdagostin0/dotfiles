@@ -1,0 +1,7 @@
+#!/bin/sh
+# pkexec that keeps your cwd and GUI session env; auth happens in the top bar (topauth agent).
+[ $# -eq 0 ] && { echo "usage: topexec command [args...]" >&2; exit 2; }
+exec /usr/bin/pkexec env \
+  PWD="$PWD" HOME=/root TERM="${TERM:-xterm-256color}" PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  WAYLAND_DISPLAY="$WAYLAND_DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" DISPLAY="$DISPLAY" \
+  sh -c 'cd "$PWD" 2>/dev/null; exec "$@"' topexec "$@"

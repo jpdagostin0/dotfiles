@@ -1,0 +1,4 @@
+service/*/supervise/
+service/*/log/supervise/
+*.bak-*
+service/turnstile-ready/

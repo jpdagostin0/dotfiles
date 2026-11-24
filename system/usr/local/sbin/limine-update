@@ -1,0 +1,24 @@
+#!/bin/sh
+# Regenerate /boot/EFI/limine/limine.conf from installed kernels (newest first). Run by kernel hooks.
+set -e
+CONF=/boot/EFI/limine/limine.conf
+CMDLINE=$(cat /etc/default/limine-cmdline)
+{
+  cat /etc/limine/head.conf
+  n=0
+  for k in $(ls -1 /boot/vmlinuz-* 2>/dev/null | sed 's|^/boot/vmlinuz-||' | sort -rV); do
+    [ -f "/boot/initramfs-$k.img" ] || continue
+    if [ $n = 0 ]; then echo "/Void Linux"; else echo "/Void Linux ($k)"; fi
+    n=$((n+1))
+    echo "    comment: kernel $k"
+    echo "    protocol: linux"
+    echo "    path: boot():/vmlinuz-$k"
+    echo "    module_path: boot():/initramfs-$k.img"
+    echo "    cmdline: $CMDLINE"
+    echo
+  done
+  cat /etc/limine/tail.conf
+} > "$CONF.new"
+mv "$CONF.new" "$CONF"
+# keep the EFI binary in sync with the installed limine package
+cmp -s /usr/share/limine/BOOTX64.EFI /boot/EFI/limine/BOOTX64.EFI || install -m644 /usr/share/limine/BOOTX64.EFI /boot/EFI/limine/BOOTX64.EFI

@@ -1,0 +1,4 @@
+#!/bin/sh
+sv check power-profiles-daemon >/dev/null 2>&1 || true
+exec 2>&1
+exec /usr/local/bin/tpfand run

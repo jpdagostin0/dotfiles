@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""tpfand power-mode control + Fn indicator.
+  tpmode next            cycle Auto -> Power Saver -> Balanced -> Dynamic Boost -> Performance -> Auto
+  tpmode <auto|low-power|balanced|dynamic|performance>
+  tpmode watch           follow /sys/firmware/acpi/platform_profile (Fn+L/M/H, power-profiles-daemon):
+                         unpin tpfand so the key wins, and show the indicator
+"""
+import json, os, select, socket, subprocess, sys, time
+
+SOCK = "/run/tpfand.sock"
+PP = "/sys/firmware/acpi/platform_profile"
+FNOSD = os.path.expanduser("~/.config/hypr/fnosd")
+CYCLE = [None, "low-power", "balanced", "dynamic", "performance"]
+NAMES = {None: "Auto", "low-power": "Power Saver", "balanced": "Balanced",
+         "dynamic": "Dynamic Boost", "performance": "Performance"}
+ICONS = {"low-power": "󰌪", "balanced": "󰗑", "dynamic": "󱐋", "performance": "󰓅"}
+
+def req(obj):
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(3)
+        s.connect(SOCK)
+        s.sendall(json.dumps(obj).encode() + b"\n")
+        return json.loads(s.makefile().readline())
+
+def show(mode, effective):
+    label = NAMES.get(mode, mode)
+    if mode is None:
+        label = f"Auto · {NAMES.get(effective, effective)}"
+    icon = ICONS.get(mode or effective, "󰈐")
+    subprocess.run([FNOSD, "show", f"mode-{mode or 'auto'}", f"{icon} {label}"])
+
+def set_mode(mode):
+    r = req({"cmd": "set-mode", "profile": mode})
+    if r.get("result") == "error":
+        subprocess.run([FNOSD, "show", "muted", f"󰈐 {r.get('message')}"]); sys.exit(1)
+    st = req({"cmd": "status"})            # daemon applies on its next tick; show what we asked for
+    show(mode, st.get("system_profile"))
+
+def watch():
+    while not os.path.exists(SOCK):
+        time.sleep(2)
+    f = open(PP)
+    last = f.read().strip()
+    p = select.poll(); p.register(f.fileno(), select.POLLPRI | select.POLLERR)
+    while True:
+        p.poll(2000)                      # sysfs notify, with a 2 s poll fallback
+        f.seek(0); cur = f.read().strip()
+        if cur == last:
+            continue
+        last = cur
+        try:
+            st = req({"cmd": "status"})
+            if st.get("mode") is not None:   # pinned: let the Fn key / system mode win
+                req({"cmd": "set-mode", "profile": None})
+            show(None, cur)
+        except OSError:
+            pass
+
+def main():
+    a = sys.argv[1] if len(sys.argv) > 1 else "next"
+    if a == "watch":
+        return watch()
+    if a == "next":
+        cur = req({"cmd": "status"}).get("mode")
+        i = CYCLE.index(cur) if cur in CYCLE else 0
+        return set_mode(CYCLE[(i + 1) % len(CYCLE)])
+    return set_mode(None if a == "auto" else a)
+
+main()

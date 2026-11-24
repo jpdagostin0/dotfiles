@@ -1,0 +1,18 @@
+# Catppuccin Mocha / Mauve
+font=Ubuntu Sans 11
+background-color=#1e1e2e
+text-color=#cdd6f4
+border-color=#cba6f7
+progress-color=over #313244
+border-size=3
+border-radius=15
+padding=12
+margin=10
+width=360
+icons=1
+icon-path=/home/jp/.local/share/icons/Papirus-Dark
+default-timeout=6000
+
+[urgency=high]
+border-color=#fab387
+default-timeout=0

@@ -1,0 +1,5 @@
+#!/bin/sh
+exec 2>&1
+# make sure the boot splash has released the display before the greeter draws
+plymouth --ping 2>/dev/null && plymouth quit
+exec greetd

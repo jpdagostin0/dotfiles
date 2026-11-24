@@ -1,0 +1,38 @@
+# ~/.profile: executed by the command interpreter for login shells.
+# This file is not read by bash(1), if ~/.bash_profile or ~/.bash_login
+# exists.
+# see /usr/share/doc/bash/examples/startup-files for examples.
+# the files are located in the bash-doc package.
+
+# the default umask is set in /etc/profile; for setting the umask
+# for ssh logins, install and configure the libpam-umask package.
+#umask 022
+
+# if running bash
+if [ -n "$BASH_VERSION" ]; then
+    # include .bashrc if it exists
+    if [ -f "$HOME/.bashrc" ]; then
+	. "$HOME/.bashrc"
+    fi
+fi
+
+# set PATH so it includes user's private bin if it exists
+if [ -d "$HOME/bin" ] ; then
+    PATH="$HOME/bin:$PATH"
+fi
+
+# set PATH so it includes user's private bin if it exists
+if [ -d "$HOME/.local/bin" ] ; then
+    PATH="$HOME/.local/bin:$PATH"
+fi
+
+. "$HOME/.atuin/bin/env"
+
+# Added by swiftly (inlined POSIX version: swiftly's env.sh uses bash-only ${PATH//...},
+# which breaks /bin/sh (dash) login shells like greetd on Void with "Bad substitution")
+export SWIFTLY_HOME_DIR='/home/jp/.local/share/swiftly'
+export SWIFTLY_BIN_DIR='/home/jp/.local/share/swiftly/bin'
+export SWIFTLY_TOOLCHAINS_DIR='/home/jp/.local/share/swiftly/toolchains'
+case ":$PATH:" in *":$SWIFTLY_BIN_DIR:"*) ;; *) PATH="$SWIFTLY_BIN_DIR:$PATH" ;; esac
+export PATH
+. "$HOME/.cargo/env"

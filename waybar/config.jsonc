@@ -1,0 +1,71 @@
+// GNOME top bar port: space-bar workspaces left, clock before status menu on the right.
+{
+    "layer": "top",
+    "position": "top",
+    "height": 22,
+    "spacing": 4,
+    "modules-left": ["hyprland/workspaces"],
+    "modules-center": ["hyprland/window"],
+    "modules-right": ["tray", "clock", "custom/fnosd", "group/status"],
+
+    "hyprland/workspaces": {
+        "format": "{id}",
+        "on-click": "activate",
+        "persistent-workspaces": { "*": 9 }
+    },
+
+    "hyprland/window": {
+        "max-length": 60,
+        "separate-outputs": true
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    },
+
+    "clock": {
+        "format": "{:%a %b %e  %H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "format": {
+                "today": "<span color='#cba6f7'><b>{}</b></span>"
+            }
+        }
+    },
+
+    "custom/fnosd": {
+        "exec": "cat ${XDG_RUNTIME_DIR:-/tmp}/fnosd 2>/dev/null",
+        "return-type": "json",
+        "signal": 8,
+        "interval": "once",
+        "tooltip": false
+    },
+
+    "group/status": {
+        "orientation": "horizontal",
+        "modules": ["pulseaudio", "battery", "custom/power"]
+    },
+
+    "pulseaudio": {
+        "format": "{icon}",
+        "format-muted": "󰝟",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "tooltip-format": "{volume}%",
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+
+    "battery": {
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+        "states": { "warning": 20, "critical": 10 }
+    },
+
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip": false,
+        "on-click": "printf 'Lock\\nSuspend\\nLog Out\\nRestart\\nPower Off' | wmenu -i -f \"Ubuntu Sans Bold 12\" -N 11111b -n cdd6f4 -S cba6f7 -s 11111b | { read c; case \"$c\" in Lock) loginctl lock-session;; Suspend) loginctl suspend;; 'Log Out') hyprctl dispatch exit;; Restart) loginctl reboot;; 'Power Off') loginctl poweroff;; esac; }"
+    }
+}

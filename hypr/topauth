@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Top-bar polkit authentication (run by cmd-polkit-agent, one process per request).
+
+  - The prompt appears at the top immediately: wmenu password field + a waybar block saying what wants root.
+  - Touch the fingerprint reader at any time -> authenticated, prompt closes.
+  - Or type the password + Enter. It's sent as soon as PAM asks for it (right away, or once the 10 s
+    fingerprint window ends).
+  - Esc cancels.
+
+Start the agent:  topauth agent      (Hyprland exec-once on Void)
+"""
+import json, os, signal, subprocess, sys, threading, time
+
+RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+STATE = f"{RUN}/fnosd"
+TOK = f"{RUN}/fnosd.tok"
+WMENU = ["wmenu", "-P", "-i", "-f", "Ubuntu Sans Bold 12",
+         "-N", "11111b", "-n", "cdd6f4", "-M", "f38ba8", "-m", "11111b", "-S", "cba6f7", "-s", "11111b"]
+
+def bar(text, cls="auth", hide_after=None):
+    """Show text in the waybar fnosd block (stays until replaced unless hide_after)."""
+    tok = f"auth.{os.getpid()}.{time.time_ns()}"
+    with open(STATE, "w") as f:
+        json.dump({"text": text, "class": cls}, f, ensure_ascii=False)
+    with open(TOK, "w") as f:
+        f.write(tok + "\n")
+    subprocess.run(["pkill", "-RTMIN+8", "-x", "waybar"])
+    if hide_after:
+        def clear():
+            time.sleep(hide_after)
+            try:
+                if open(TOK).read().strip() == tok:
+                    open(STATE, "w").close()
+                    subprocess.run(["pkill", "-RTMIN+8", "-x", "waybar"])
+            except OSError:
+                pass
+        threading.Thread(target=clear).start()
+
+def send(obj):
+    sys.stdout.write(json.dumps(obj) + "\n")
+    sys.stdout.flush()
+
+class Prompt:
+    """A wmenu password prompt running in the background."""
+    def __init__(self, label):
+        self.proc = subprocess.Popen(WMENU + ["-p", label], stdin=subprocess.DEVNULL,
+                                     stdout=subprocess.PIPE, text=True)
+        self.result = None          # None = still open, "" = cancelled, else password
+        self.done = threading.Event()
+        threading.Thread(target=self._wait, daemon=True).start()
+    def _wait(self):
+        out, _ = self.proc.communicate()
+        self.result = out.rstrip("\n") if self.proc.returncode == 0 else ""
+        self.done.set()
+    def close(self):
+        if self.proc.poll() is None:
+            self.proc.terminate()
+
+def handler():
+    prompt = None
+    what = "root access"
+    pending_request = False
+    lock = threading.Lock()
+
+    def answer_when_ready():
+        nonlocal prompt, pending_request
+        prompt.done.wait()
+        with lock:
+            if not pending_request:
+                return
+            pending_request = False
+            pw = prompt.result
+            prompt = None
+        if pw:
+            bar(f"󰌾 checking…  {what}")
+            send({"action": "authenticate", "password": pw})
+        else:
+            bar("󰜺 cancelled", "muted", hide_after=2)
+            send({"action": "cancel"})
+
+    def on_cancel_while_fprint():
+        # Esc during the fingerprint window: cancel right away instead of waiting for PAM
+        p = prompt
+        p.done.wait()
+        if p.result == "" and not pending_request and p is prompt:
+            bar("󰜺 cancelled", "muted", hide_after=2)
+            send({"action": "cancel"})
+
+    for line in sys.stdin:
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            continue
+        act = msg.get("action")
+        pa = msg.get("polkit action") or {}
+        if pa.get("description"):
+            what = pa["description"]
+
+        if act == "show info":
+            text = msg.get("text", "")
+            if "finger" in text.lower():
+                bar(f"󰈷 touch sensor or type password  ·  {what}")
+                if prompt is None:
+                    prompt = Prompt(f"󰈷 touch sensor or type password · {what}")
+                    threading.Thread(target=on_cancel_while_fprint, daemon=True).start()
+            else:
+                bar(f"󰋽 {text}")
+        elif act == "show error":
+            bar(f"󰅙 {msg.get('text', '')}", "muted")
+        elif act == "request password":
+            with lock:
+                pending_request = True
+                if prompt is None:
+                    label = (msg.get("prompt") or "Password").rstrip(": ")
+                    bar(f"󰌾 {what}")
+                    prompt = Prompt(f"󰌾 {label}")
+            threading.Thread(target=answer_when_ready, daemon=True).start()
+        elif act == "authorization response":
+            if prompt is not None:
+                prompt.close()
+            if msg.get("authorized"):
+                bar("󰄬 authorized", "mic", hide_after=1.5)
+            else:
+                bar("󰅙 authentication failed", "muted", hide_after=3)
+            prompt = None
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "agent":
+        os.execvp("cmd-polkit-agent", ["cmd-polkit-agent", "-s", "-c", os.path.abspath(__file__)])
+    handler()
+
+main()

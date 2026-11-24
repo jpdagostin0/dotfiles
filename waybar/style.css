@@ -1,0 +1,136 @@
+/* Catppuccin Mocha, square dwm-style blocks.
+   crust #11111b  mantle #181825  base #1e1e2e  surface0 #313244  surface1 #45475a
+   overlay0 #6c7086  subtext0 #a6adc8  text #cdd6f4
+   mauve #cba6f7  blue #89b4fa  green #a6e3a1  peach #fab387  yellow #f9e2af  red #f38ba8 */
+* {
+    font-family: "Ubuntu Sans", "MonaspiceNe Nerd Font Propo", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 0;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: #11111b;
+    color: #cdd6f4;
+}
+
+#workspaces {
+    padding: 0;
+}
+
+#workspaces button {
+    margin: 0;
+    padding: 0 9px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #cdd6f4;
+}
+
+#workspaces button.empty {
+    color: #6c7086;
+}
+
+#workspaces button.active {
+    background: #cba6f7;
+    color: #11111b;
+}
+
+#workspaces button.urgent {
+    background: #f38ba8;
+    color: #11111b;
+}
+
+#workspaces button:hover {
+    background: #313244;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#workspaces button.active:hover {
+    background: #cba6f7;
+}
+
+#window {
+    font-weight: 400;
+    color: #a6adc8;
+}
+
+#tray {
+    padding: 0 8px;
+}
+
+#clock {
+    padding: 0 10px;
+    background: #313244;
+    color: #cba6f7;
+}
+
+#pulseaudio,
+#battery,
+#custom-power {
+    font-family: "MonaspiceNe Nerd Font Propo", sans-serif;
+    padding: 0 9px;
+    background: #1e1e2e;
+}
+
+#pulseaudio {
+    color: #89b4fa;
+}
+
+#pulseaudio.muted {
+    color: #6c7086;
+}
+
+#battery {
+    color: #a6e3a1;
+}
+
+#battery.charging {
+    color: #f9e2af;
+}
+
+#battery.warning:not(.charging) {
+    color: #fab387;
+}
+
+#battery.critical:not(.charging) {
+    background: #f38ba8;
+    color: #11111b;
+}
+
+#custom-power {
+    background: #cba6f7;
+    color: #11111b;
+}
+
+tooltip {
+    background: #1e1e2e;
+    border: 2px solid #cba6f7;
+    border-radius: 0;
+}
+
+tooltip label {
+    color: #cdd6f4;
+    font-weight: 400;
+}
+
+/* transient Fn-key indicator next to the clock */
+#custom-fnosd {
+    font-family: "MonaspiceNe Nerd Font Propo", sans-serif;
+    padding: 0 10px;
+    background: #cba6f7;
+    color: #11111b;
+}
+#custom-fnosd.brightness { background: #f9e2af; }
+#custom-fnosd.volume     { background: #89b4fa; }
+#custom-fnosd.mic        { background: #a6e3a1; }
+#custom-fnosd.muted      { background: #45475a; color: #cdd6f4; }
+#custom-fnosd.media      { background: #fab387; }
+#custom-fnosd.mode-auto        { background: #cba6f7; }
+#custom-fnosd.mode-low-power   { background: #a6e3a1; }
+#custom-fnosd.mode-balanced    { background: #89b4fa; }
+#custom-fnosd.mode-dynamic     { background: #f9e2af; }
+#custom-fnosd.mode-performance { background: #f38ba8; }
+#custom-fnosd.auth { background: #f38ba8; color: #11111b; }

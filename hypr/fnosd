@@ -1,0 +1,60 @@
+#!/bin/sh
+# Fn-key actions + transient indicator in waybar (custom/fnosd, next to the clock).
+# usage: fnosd vol-up|vol-down|mute|mic-mute|bright-up|bright-down|play|next|prev
+STATE="${XDG_RUNTIME_DIR:-/tmp}/fnosd"
+SINK=@DEFAULT_AUDIO_SINK@ SRC=@DEFAULT_AUDIO_SOURCE@
+
+case "$1" in
+  vol-up)      wpctl set-volume -l 1 $SINK 5%+ ;;
+  vol-down)    wpctl set-volume $SINK 5%- ;;
+  mute)        wpctl set-mute $SINK toggle ;;
+  mic-mute)    wpctl set-mute $SRC toggle ;;
+  bright-up)   brightnessctl -q -e4 -n2 set 5%+ ;;
+  bright-down) brightnessctl -q -e4 -n2 set 5%- ;;
+  play)        playerctl play-pause ;;
+  next)        playerctl next ;;
+  prev)        playerctl previous ;;
+  show)        ;;   # fnosd show <class> <text...>  (used by tpmode)
+  *) exit 1 ;;
+esac
+
+bar() { # percent -> 10-segment bar
+  n=$(( ($1 + 5) / 10 )); [ $n -gt 10 ] && n=10; s=""; i=0
+  while [ $i -lt 10 ]; do [ $i -lt $n ] && s="$s▰" || s="$s▱"; i=$((i+1)); done
+  printf %s "$s"
+}
+
+case "$1" in
+  vol-*|mute)
+    v=$(wpctl get-volume $SINK)               # "Volume: 0.45" or "Volume: 0.45 [MUTED]"
+    p=$(echo "$v" | awk '{printf "%d", $2*100 + 0.5}')
+    if echo "$v" | grep -q MUTED; then text="󰝟 muted"; cls=muted
+    else
+      if [ "$p" -lt 34 ]; then ic=󰕿; elif [ "$p" -lt 67 ]; then ic=󰖀; else ic=󰕾; fi
+      text="$ic $(bar "$p") $p%"; cls=volume
+    fi ;;
+  mic-mute)
+    if wpctl get-volume $SRC | grep -q MUTED; then text="󰍭 mic off"; cls=muted
+    else text="󰍬 mic on"; cls=mic; fi ;;
+  bright-*)
+    p=$(brightnessctl -m | cut -d, -f4 | tr -d %)
+    text="󰃠 $(bar "$p") $p%"; cls=brightness ;;
+  show)
+    cls="$2"; shift 2; text="$*" ;;
+  play|next|prev)
+    sleep 0.3
+    st=$(playerctl status 2>/dev/null)
+    t=$(playerctl metadata --format '{{artist}} – {{title}}' 2>/dev/null | cut -c1-40)
+    [ "$st" = Playing ] && ic=󰐊 || ic=󰏤
+    text="$ic ${t:-$st}"; cls=media ;;
+esac
+
+tok=$$.$(date +%s%N)
+printf '{"text":"%s","class":"%s"}\n' "$text" "$cls" > "$STATE"
+echo "$tok" > "$STATE.tok"
+pkill -RTMIN+8 -x waybar
+
+# hide after 2s unless another key press replaced it
+( sleep 2
+  [ "$(cat "$STATE.tok" 2>/dev/null)" = "$tok" ] && { : > "$STATE"; pkill -RTMIN+8 -x waybar; }
+) >/dev/null 2>&1 &

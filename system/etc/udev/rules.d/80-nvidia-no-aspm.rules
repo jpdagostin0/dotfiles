@@ -1,0 +1,2 @@
+# Disable PCIe ASPM L1/L1.x substates on the NVIDIA dGPU (Xid 79 workaround)
+ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:01:00.0", ATTR{vendor}=="0x10de", ATTR{link/l1_2_aspm}="0", ATTR{link/l1_1_aspm}="0", ATTR{link/l1_2_pcipm}="0", ATTR{link/l1_1_pcipm}="0", ATTR{link/l1_aspm}="0", ATTR{link/clkpm}="0"

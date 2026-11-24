@@ -1,0 +1,27 @@
+PATH="$HOME/.local/share/swiftly/bin/:$HOME/.local/bin:$PATH"
+eval "$(starship init zsh)"
+
+. "$HOME/.atuin/bin/env"
+
+eval "$(atuin init zsh)"
+source ~/.venv/bin/activate
+source "$HOME/.nvm/nvm.sh"
+
+# bun completions
+[ -s "/home/jp/.bun/_bun" ] && source "/home/jp/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# opencode
+export PATH=/home/jp/.opencode/bin:$PATH
+
+alias py="python3"
+
+if [[ -o interactive && -t 1 && -z "$HERMES_AGENT$AI_AGENT" ]] && command -v fastfetch >/dev/null; then
+  fastfetch
+fi
+
+# pkexec -> top-bar auth (fingerprint or password in wmenu); keeps cwd + GUI env. Void only (needs topauth agent).
+if command -v cmd-polkit-agent >/dev/null; then alias pkexec=topexec; fi

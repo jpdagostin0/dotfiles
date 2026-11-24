@@ -1,38 +1,59 @@
 dotfiles
 ========
 
-GNOME (Wayland, dwm-style Alt keybinds) + Catppuccin Mocha + Ghostty.
+Void Linux (runit) + Hyprland 0.56 (Lua config) on a ThinkPad P1 Gen 7, Catppuccin Mocha / Mauve.
+dwm-style keys with Alt as mod. The earlier GNOME setup is kept under gnome/ (legacy).
+
+Boot -> desktop
+---------------
+  Limine (Void logo wallpaper, Catppuccin palette)
+    -> Plymouth "void-catppuccin" (LUKS2 passphrase prompt, Void logo)
+    -> greetd initial_session: Hyprland started locked (--locked-cmd hyprlock)
+    -> hyprlock (fingerprint or password) -> desktop
+  tuigreet is the fallback greeter after logout.
 
 What's here
 -----------
-  ghostty/config.ghostty     Ghostty: Catppuccin Mocha, Monaspice Nerd Font, st-like no chrome
-  gtk/                       GTK3/4 settings.ini (prefer dark)
-  gnome/extensions.txt       Shell extensions to install (extensions.gnome.org + git)
-  gnome/dconf/*.ini          dconf dumps: extension settings, Alt keybinds, workspaces,
-                             media-keys (Alt+Shift+Return -> ghostty), interface/theme
-  scripts/catppuccin.sh      Builds Catppuccin GTK/Shell theme (Mauve, dark) into ~/.themes,
-                             links GTK4/libadwaita CSS, installs Papirus-Dark icons with
-                             Catppuccin Mocha Mauve folders
-  scripts/extensions.sh      Downloads + enables the extensions for your GNOME version
-  scripts/dump-gnome.sh      Re-export current GNOME settings back into gnome/dconf/
+  hypr/hyprland.lua          Hyprland config (converted from hyprlang with hyprlang2lua)
+  hypr/hyprlock.conf         lock/login screen (fingerprint + Void logo); hypridle.conf, hyprpaper.conf
+  hypr/autostart.sh          session bootstrap (pipewire, polkit agent, keyring)
+  hypr/fnosd                 Fn keys (volume/brightness/mic/media) + transient indicator in waybar
+  hypr/tpmode                tpfand power modes (Super+M cycles) + follows platform_profile changes
+  hypr/topauth               polkit agent: password/fingerprint prompt in the top bar (cmd-polkit + wmenu)
+  hypr/oled-guard            OLED burn-in: WayOLED (dims static screens) + rotating hyproled bar mask
+  waybar/                    bar (Catppuccin, square blocks), fnosd module next to the clock
+  mako/ fuzzel/ rofi/        notifications / launchers
+  wayoled/                   WayOLED profile
+  service/                   turnstile (runit) user services: ollama, hermes-gateway, herdr-t3connect
+  zsh/ shell/                zshrc (starship, atuin, neofetch), profile (POSIX-clean for greetd)
+  bin/topexec                pkexec that keeps cwd + GUI env (aliased to pkexec)
+  ghostty/ gtk/              terminal + GTK settings
+  system/                    Void system files: greetd, Limine (+ limine-update kernel hook), Plymouth
+                             theme, dracut, tpfand runit service, PAM (polkit fingerprint), modprobe/udev
+                             (NVIDIA ASPM workaround, thinkpad fan control), elogind, turnstile, rc.conf
+  packages/                  xbps.txt (manually installed Void packages), flatpak-user.txt
+  scripts/snapshot-system.sh re-copy the system files + package lists into the repo
+  gnome/, scripts/catppuccin.sh, scripts/extensions.sh, scripts/dump-gnome.sh   legacy GNOME setup
 
 Install
 -------
-  git clone https://github.com/jpdagostin0/dotfiles ~/dotfiles
-  cd ~/dotfiles && ./install.sh            # everything
-  ./install.sh links|catppuccin|extensions|gnome   # individual steps
+  git clone https://github.com/jpdagostin0/dotfiles ~/dotfiles && cd ~/dotfiles
+  ./install.sh links       # symlink user configs (default)
+  ./install.sh packages    # Void packages (add the blackhole-vl repo first, see system/etc/xbps.d) + Flatpaks
+  ./install.sh system      # system files (sudo); edit system/etc/default/limine-cmdline UUIDs first
 
-Then log out and back in (Wayland can't reload the shell in place).
+Built from source / not in Void repos (install separately):
+  cmd-polkit (topauth), WayOLED, hyproled (~/.local/bin), tpfand (~/src/tpfand), VSCodium tarball,
+  neofetch (upstream script), ipsw, Helium + BinDiff (/opt).
 
 Notes
 -----
-- No root needed. If sassc isn't installed and sudo isn't available, the theme build
-  uses libsass' pysassc through a small shim.
-- Different accent: ACCENT=blue FOLDERS=cat-mocha-blue ./install.sh catppuccin
 - Existing config files are moved to *.bak-<timestamp> before being symlinked.
-- Not managed: the redglass cursor theme and the MonaspiceNe Nerd Font (install separately).
+- Legacy GNOME: ./install.sh catppuccin|extensions|gnome
+  (different accent: ACCENT=blue FOLDERS=cat-mocha-blue ./install.sh catppuccin)
 
 Credits
 -------
-Theme: Fausto-Korpsvart/Catppuccin-GTK-Theme
+Theme: catppuccin (GTK, Plymouth), Fausto-Korpsvart/Catppuccin-GTK-Theme
 Icons: PapirusDevelopmentTeam/papirus-icon-theme + catppuccin/papirus-folders
+Artwork: void-linux/void-artwork (recoloured)
