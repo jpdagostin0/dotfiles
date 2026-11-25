@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper Recolor
+Comment=Recolor the wallpaper with the Catppuccin palette
+Exec=sh -c "$HOME/.local/bin/wallpaper-recolor"
+Icon=preferences-desktop-wallpaper
+Categories=Graphics;Utility;
+Terminal=false

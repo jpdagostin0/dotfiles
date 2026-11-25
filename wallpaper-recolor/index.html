@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wallpaper Recolor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Catppuccin Mocha / Mauve, OLED black like the rest of the desktop */
+  :root {
+    --bg: #000000; --panel: #0b0b12; --surface0: #313244; --surface1: #45475a;
+    --overlay0: #6c7086; --subtext0: #a6adc8; --text: #cdd6f4; --mauve: #cba6f7;
+    --peach: #fab387; --red: #f38ba8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 "Inter Variable", Inter, system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 340px; }
+  #stage { position: relative; display: flex; align-items: center; justify-content: center;
+    padding: 20px; min-width: 0; min-height: 0; overflow: hidden; }
+  canvas { max-width: 100%; max-height: calc(100vh - 40px); border-radius: 10px;
+    border: 2px solid var(--surface0); cursor: ew-resize; }
+  #splitlabel { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,.75); border: 1px solid var(--surface0); border-radius: 8px;
+    padding: 4px 10px; color: var(--subtext0); font-size: 12px; pointer-events: none; }
+  aside { background: var(--panel); border-left: 1px solid var(--surface0); padding: 20px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+  h1 { margin: 0; font-size: 18px; color: var(--mauve); font-weight: 700; }
+  h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--overlay0); font-weight: 700; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .row span:last-child { color: var(--mauve); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .hint { color: var(--overlay0); font-size: 12px; margin-top: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--mauve); }
+  #palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .chip { aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--surface0); cursor: pointer;
+    position: relative; transition: opacity .12s, transform .12s; }
+  .chip.off { opacity: .18; transform: scale(.85); }
+  .chip:hover { border-color: var(--text); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  button { font: inherit; font-weight: 600; color: var(--text); background: #11111b;
+    border: 1px solid var(--surface0); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  button:hover { border-color: var(--mauve); }
+  button.primary { background: var(--mauve); color: #000; border-color: var(--mauve); padding: 10px; }
+  button.primary:hover { background: #b4befe; border-color: #b4befe; }
+  .actions { display: grid; gap: 8px; margin-top: auto; }
+  .actions .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #status { min-height: 1.4em; color: var(--subtext0); font-size: 12px; }
+  #status.err { color: var(--red); }
+  label.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  input[type=checkbox] { accent-color: var(--mauve); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="splitlabel">drag on the image to compare · original ⟵ | ⟶ recolored</div>
+</div>
+<aside>
+  <h1>Wallpaper Recolor</h1>
+
+  <section>
+    <h2>Strength</h2>
+    <div class="row"><span>Intensity</span><span id="v-intensity"></span></div>
+    <input id="intensity" type="range" min="0" max="100" value="60">
+    <div class="hint">0% = original colours, 100% = fully mapped to the palette</div>
+  </section>
+
+  <section>
+    <div class="row"><span>Smoothness</span><span id="v-smooth"></span></div>
+    <input id="smooth" type="range" min="1" max="100" value="35">
+    <div class="hint">low = posterized onto exact palette colours, high = soft blends</div>
+  </section>
+
+  <section>
+    <div class="row"><span>Keep brightness</span><span id="v-keepL"></span></div>
+    <input id="keepL" type="range" min="0" max="100" value="70">
+    <div class="hint">keeps the image's light/dark detail while the hue follows the palette</div>
+  </section>
+
+  <section>
+    <div class="row"><span>Saturation</span><span id="v-sat"></span></div>
+    <input id="sat" type="range" min="0" max="200" value="100">
+  </section>
+
+  <section>
+    <h2>Palette · Catppuccin Mocha</h2>
+    <div id="palette"></div>
+    <div class="presets">
+      <button data-preset="all">All</button>
+      <button data-preset="accents">Accents</button>
+      <button data-preset="cool">Cool</button>
+      <button data-preset="warm">Warm</button>
+      <button data-preset="mauve">Mauve-ish</button>
+    </div>
+    <div class="hint">click a swatch to include/exclude it</div>
+  </section>
+
+  <section>
+    <label class="check"><input id="oled" type="checkbox"> add OLED black (#000000) to the palette</label>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="apply">Set as wallpaper</button>
+    <div class="two">
+      <button id="download">Download PNG</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div class="two">
+      <button id="open">Open image…</button>
+      <button id="reload">Reload source</button>
+    </div>
+    <input id="file" type="file" accept="image/*" hidden>
+    <div id="status"></div>
+  </div>
+</aside>
+
+<script>
+"use strict";
+const MOCHA = [
+  ["Rosewater","#f5e0dc"],["Flamingo","#f2cdcd"],["Pink","#f5c2e7"],["Mauve","#cba6f7"],
+  ["Red","#f38ba8"],["Maroon","#eba0ac"],["Peach","#fab387"],["Yellow","#f9e2af"],
+  ["Green","#a6e3a1"],["Teal","#94e2d5"],["Sky","#89dceb"],["Sapphire","#74c7ec"],
+  ["Blue","#89b4fa"],["Lavender","#b4befe"],["Text","#cdd6f4"],["Subtext1","#bac2de"],
+  ["Subtext0","#a6adc8"],["Overlay2","#9399b2"],["Overlay1","#7f849c"],["Overlay0","#6c7086"],
+  ["Surface2","#585b70"],["Surface1","#45475a"],["Surface0","#313244"],["Base","#1e1e2e"],
+  ["Mantle","#181825"],["Crust","#11111b"],
+];
+const ACCENTS = MOCHA.slice(0, 14).map(c => c[0]);
+const NEUTRALS = MOCHA.slice(14).map(c => c[0]);
+const PRESETS = {
+  all: MOCHA.map(c => c[0]),
+  accents: [...ACCENTS, "Base", "Crust", "Text"],
+  cool: ["Mauve","Blue","Sapphire","Sky","Teal","Lavender","Green", ...NEUTRALS],
+  warm: ["Rosewater","Flamingo","Pink","Red","Maroon","Peach","Yellow", ...NEUTRALS],
+  mauve: ["Mauve","Lavender","Pink","Blue","Rosewater", ...NEUTRALS],
+};
+const MAXP = 32;
+
+// sRGB hex -> OKLab (Björn Ottosson)
+function hexToOklab(hex) {
+  const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const [r, g, b] = v;
+  const l = Math.cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b);
+  const m = Math.cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b);
+  const s = Math.cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b);
+  return [0.2104542553*l + 0.7936177850*m - 0.0040720468*s,
+          1.9779984951*l - 2.4285922050*m + 0.4505937099*s,
+          0.0259040371*l + 0.7827717662*m - 0.8086757660*s];
+}
+
+const VS = `#version 300 es
+in vec2 p; out vec2 uv;
+void main() { uv = p * 0.5 + 0.5; uv.y = 1.0 - uv.y; gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const FS = `#version 300 es
+precision highp float;
+in vec2 uv; out vec4 o;
+uniform sampler2D img;
+uniform vec3 pal[${MAXP}];
+uniform int n;
+uniform float intensity, sigma, keepL, sat, split;
+
+vec3 toLin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+vec3 toSrgb(vec3 c) { c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
+vec3 linToOklab(vec3 c) {
+  vec3 lms = vec3(dot(c, vec3(0.4122214708, 0.5363325363, 0.0514459929)),
+                  dot(c, vec3(0.2119034982, 0.6806995451, 0.1073969566)),
+                  dot(c, vec3(0.0883024619, 0.2817188376, 0.6299787005)));
+  lms = sign(lms) * pow(abs(lms), vec3(1.0/3.0));
+  return vec3(dot(lms, vec3(0.2104542553, 0.7936177850, -0.0040720468)),
+              dot(lms, vec3(1.9779984951, -2.4285922050, 0.4505937099)),
+              dot(lms, vec3(0.0259040371, 0.7827717662, -0.8086757660)));
+}
+vec3 oklabToLin(vec3 c) {
+  vec3 lms = vec3(c.x + 0.3963377774*c.y + 0.2158037573*c.z,
+                  c.x - 0.1055613458*c.y - 0.0638541728*c.z,
+                  c.x - 0.0894841775*c.y - 1.2914855480*c.z);
+  lms = lms * lms * lms;
+  return vec3( 4.0767416621*lms.x - 3.3077115913*lms.y + 0.2309699292*lms.z,
+              -1.2684380046*lms.x + 2.6097574011*lms.y - 0.3413193965*lms.z,
+              -0.0041960863*lms.x - 0.7034186147*lms.y + 1.7076147010*lms.z);
+}
+
+void main() {
+  vec3 src = texture(img, uv).rgb;
+  if (uv.x < split || n == 0) { o = vec4(src, 1.0); return; }
+  vec3 lab = linToOklab(toLin(src));
+
+  // Gaussian RBF weights in OKLab (the approach lutgen uses), relative to the
+  // nearest palette colour so tiny sigmas don't underflow to all-zero.
+  float dmin = 1e9;
+  for (int i = 0; i < ${MAXP}; i++) { if (i >= n) break; vec3 d = lab - pal[i]; dmin = min(dmin, dot(d, d)); }
+  vec3 acc = vec3(0.0); float wsum = 0.0;
+  float k = 1.0 / (2.0 * sigma * sigma);
+  for (int i = 0; i < ${MAXP}; i++) {
+    if (i >= n) break;
+    vec3 d = lab - pal[i];
+    float w = exp(-(dot(d, d) - dmin) * k);
+    acc += w * pal[i]; wsum += w;
+  }
+  vec3 mapped = acc / wsum;
+  mapped.x = mix(mapped.x, lab.x, keepL);
+  mapped.yz *= sat;
+  vec3 res = mix(lab, mapped, intensity);
+  o = vec4(clamp(toSrgb(oklabToLin(res)), 0.0, 1.0), 1.0);
+}`;
+
+const $ = id => document.getElementById(id);
+const canvas = $("c");
+const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+const status = (msg, err) => { $("status").textContent = msg; $("status").className = err ? "err" : ""; };
+if (!gl) { status("WebGL2 isn't available in this browser.", true); throw new Error("no webgl2"); }
+
+function compile(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, "p");
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const tex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+const U = n => gl.getUniformLocation(prog, n);
+const uni = { pal: U("pal"), n: U("n"), intensity: U("intensity"), sigma: U("sigma"),
+              keepL: U("keepL"), sat: U("sat"), split: U("split") };
+
+// ---- state (persisted) ----
+const DEFAULTS = { intensity: 60, smooth: 35, keepL: 70, sat: 100, oled: false,
+                   enabled: MOCHA.map(c => c[0]) };
+let state = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem("recolor") || "{}"));
+let split = 0, loaded = false;
+const save = () => localStorage.setItem("recolor", JSON.stringify(state));
+
+// palette swatches
+const palEl = $("palette");
+for (const [name, hex] of MOCHA) {
+  const d = document.createElement("div");
+  d.className = "chip"; d.style.background = hex; d.title = `${name} ${hex}`; d.dataset.name = name;
+  d.onclick = () => {
+    const on = state.enabled.includes(name);
+    state.enabled = on ? state.enabled.filter(x => x !== name) : [...state.enabled, name];
+    sync();
+  };
+  palEl.appendChild(d);
+}
+document.querySelectorAll("[data-preset]").forEach(b =>
+  b.onclick = () => { state.enabled = [...PRESETS[b.dataset.preset]]; sync(); });
+
+const sliders = {
+  intensity: v => `${v}%`, smooth: v => `${v}`, keepL: v => `${v}%`, sat: v => `${v}%`,
+};
+for (const id of Object.keys(sliders)) {
+  $(id).oninput = e => { state[id] = +e.target.value; sync(); };
+}
+$("oled").onchange = e => { state.oled = e.target.checked; sync(); };
+
+function sync() {
+  for (const [id, fmt] of Object.entries(sliders)) {
+    $(id).value = state[id]; $("v-" + id).textContent = fmt(state[id]);
+  }
+  $("oled").checked = state.oled;
+  palEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("off", !state.enabled.includes(c.dataset.name)));
+  save(); render();
+}
+
+let raf = 0;
+function render() {
+  if (!loaded || raf) return;
+  raf = requestAnimationFrame(() => { raf = 0; draw(); });
+}
+function draw() {
+  const cols = MOCHA.filter(c => state.enabled.includes(c[0])).map(c => c[1]);
+  if (state.oled) cols.push("#000000");
+  const flat = new Float32Array(MAXP * 3);
+  cols.slice(0, MAXP).forEach((h, i) => flat.set(hexToOklab(h), i * 3));
+  gl.uniform3fv(uni.pal, flat);
+  gl.uniform1i(uni.n, Math.min(cols.length, MAXP));
+  gl.uniform1f(uni.intensity, state.intensity / 100);
+  // smoothness 1..100 -> sigma 0.005..0.2 (OKLab distance units), exponential feel
+  gl.uniform1f(uni.sigma, 0.005 * Math.pow(40, (state.smooth - 1) / 99));
+  gl.uniform1f(uni.keepL, state.keepL / 100);
+  gl.uniform1f(uni.sat, state.sat / 100);
+  gl.uniform1f(uni.split, split);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+async function loadImage(blob) {
+  const bmp = await createImageBitmap(blob);
+  const max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  let w = bmp.width, h = bmp.height;
+  if (Math.max(w, h) > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+  canvas.width = w; canvas.height = h;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+  loaded = true; draw();
+  status(`${bmp.width}×${bmp.height}`);
+}
+async function loadSource() {
+  status("loading wallpaper…");
+  try {
+    const r = await fetch("/source?" + Date.now());
+    if (!r.ok) throw new Error(r.status + " " + r.statusText);
+    await loadImage(await r.blob());
+  } catch (e) { status("couldn't load the source image: " + e.message, true); }
+}
+
+// before/after split: drag (or hold) on the image
+function setSplit(e) {
+  const r = canvas.getBoundingClientRect();
+  split = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  render();
+}
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); setSplit(e); });
+canvas.addEventListener("pointermove", e => { if (e.buttons) setSplit(e); });
+canvas.addEventListener("pointerup", () => { split = 0; render(); });
+
+function exportPng() {
+  split = 0; draw();
+  return new Promise(res => canvas.toBlob(res, "image/png"));
+}
+$("apply").onclick = async () => {
+  status("rendering full resolution…");
+  const png = await exportPng();
+  status("saving…");
+  try {
+    const r = await fetch("/apply", { method: "POST", body: png, headers: { "Content-Type": "image/png" } });
+    if (!r.ok) throw new Error(await r.text());
+    status("✓ set as wallpaper (~/wallpaper.png; lock screen uses it too)");
+  } catch (e) { status("save failed: " + e.message, true); }
+};
+$("download").onclick = async () => {
+  const png = await exportPng();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(png); a.download = "wallpaper-recolored.png"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("reset").onclick = () => { state = structuredClone(DEFAULTS); sync(); };
+$("open").onclick = () => $("file").click();
+$("file").onchange = e => { const f = e.target.files[0]; if (f) loadImage(f); };
+$("reload").onclick = loadSource;
+
+sync();
+loadSource();
+</script>
+</body>
+</html>

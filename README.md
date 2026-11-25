@@ -27,6 +27,8 @@ What's here
   hypr/deskclock             desktop clock widget; fades out when the workspace has windows
   qt6ct/ Kvantum/            Qt apps: qt6ct -> Kvantum catppuccin-mocha-mauve
   bat/                       bat theme (Catppuccin Mocha)
+  wallpaper-recolor/         browser app (WebGL) to recolor the wallpaper with the Catppuccin palette;
+                             launcher "Wallpaper Recolor" (Alt+P), serves on 127.0.0.1:8765
   mako/ fuzzel/ rofi/        legacy notifications / launchers (mako replaced by swaync)
   wayoled/                   WayOLED profile
   service/                   turnstile (runit) user services: ollama, hermes-gateway

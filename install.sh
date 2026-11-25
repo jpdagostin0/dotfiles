@@ -37,6 +37,8 @@ links() {
   link zsh/zshenv                  "$HOME/.zshenv"
   link shell/profile               "$HOME/.profile"
   link bin/topexec                 "$HOME/.local/bin/topexec"
+  link wallpaper-recolor/server.py "$HOME/.local/bin/wallpaper-recolor"
+  link wallpaper-recolor/wallpaper-recolor.desktop "$HOME/.local/share/applications/wallpaper-recolor.desktop"
 }
 
 packages() {
