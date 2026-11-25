@@ -1,0 +1,14 @@
+#!/bin/sh
+# Power menu in the top bar: a wmenu strip that covers Waybar exactly (same font/height as the
+# Alt+P launcher). Opened by the Waybar power button and Super+Escape; running it again closes it.
+pkill -x wmenu && exit 0
+choice=$(printf '%s\n' "󰌾  Lock" "󰤄  Suspend" "󰍃  Log out" "󰜉  Reboot" "󰐥  Power off" |
+  wmenu -i -p "Power" -f "Inter Variable Bold 14" \
+    -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000)
+case "$choice" in
+  *Lock)        loginctl lock-session ;;
+  *Suspend)     loginctl suspend ;;
+  *"Log out")   hyprctl dispatch 'hl.dsp.exit()' ;;
+  *Reboot)      loginctl reboot ;;
+  *"Power off") loginctl poweroff ;;
+esac

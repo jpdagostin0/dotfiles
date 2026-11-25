@@ -1,8 +1,8 @@
 #!/bin/sh
-# Start Hyprland (via start-hyprland watchdog) in its own D-Bus session.
-# Extra args go to Hyprland (e.g. --locked-cmd hyprlock). Output is silenced:
-# Hyprland already logs to $XDG_RUNTIME_DIR/hypr/*/hyprland.log, and printing it on the VT
-# is what flashed log spam between the greeter and the desktop.
+# Start Hyprland in its own D-Bus session. Extra args go to Hyprland (--locked-cmd hyprlock).
+# Hyprland is run directly, not via start-hyprland: the start-hyprland watchdog segfaulted
+# (rc 139) on the first logins after boot, which is what bounced you back to the greeter.
+# A fast crash is retried here (up to 3x) so it never costs another password.
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland
 # Self-built Hyprland 0.57.2 (for the hyprimate cube plugin) lives in ~/.local/opt/hypr057.
 # Touch ~/.config/hypr/no-057 to fall back to the distro 0.56 package.
@@ -10,6 +10,23 @@ H57="$HOME/.local/opt/hypr057/bin"
 if [ -x "$H57/Hyprland" ] && [ ! -e "$HOME/.config/hypr/no-057" ]; then
   export PATH="$H57:$PATH"
 fi
-exec >/dev/null 2>&1
-if command -v start-hyprland >/dev/null; then exec dbus-run-session start-hyprland -- "$@"; fi
-exec dbus-run-session Hyprland "$@"
+C="$HOME/.cache/hyprland"; LOG="$C/session.log"
+mkdir -p "$C/cores"
+[ -f "$LOG" ] && [ "$(stat -c %s "$LOG")" -gt 2000000 ] && mv -f "$LOG" "$LOG.old"
+exec </dev/null >>"$LOG" 2>&1
+echo "=== $(date) start: $*"
+ulimit -c unlimited 2>/dev/null
+cd "$C/cores" || cd "$HOME"
+tries=0
+while :; do
+  t0=$(date +%s)
+  dbus-run-session Hyprland "$@"
+  rc=$?; dt=$(( $(date +%s) - t0 ))
+  echo "=== $(date) Hyprland exited rc=$rc after ${dt}s"
+  [ "$rc" -eq 0 ] && exit 0
+  l=$(ls -t "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log 2>/dev/null | head -1)
+  [ -n "$l" ] && cp "$l" "$C/crash-$t0.log"
+  tries=$((tries + 1))
+  { [ "$dt" -ge 30 ] || [ "$tries" -ge 3 ]; } && exit "$rc"
+  sleep 1
+done

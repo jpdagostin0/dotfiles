@@ -1,0 +1,52 @@
+#!/usr/bin/python3
+"""greetd default_session: no login form. Logs jp straight into Hyprland started behind hyprlock,
+so the lock screen (fingerprint or password) is the only login UI. The disk is LUKS, so this is
+the same trust model as the boot-time initial_session.
+Safety: if sessions keep dying (>3 starts in 2 min), fall back to agreety (text login)."""
+import json, os, socket, struct, sys, time
+
+USER = "jp"
+CMD = ["/usr/local/bin/hyprland-session", "--locked-cmd", "hyprlock"]
+STAMPS = "/tmp/lock-greeter.stamps"
+
+def fallback():
+    os.execvp("agreety", ["agreety", "--cmd", "/usr/local/bin/hyprland-session"])
+
+def req(s, obj):
+    b = json.dumps(obj).encode()
+    s.sendall(struct.pack("=I", len(b)) + b)
+    n = struct.unpack("=I", s.recv(4, socket.MSG_WAITALL))[0]
+    return json.loads(s.recv(n, socket.MSG_WAITALL))
+
+try:
+    now = time.time()
+    try:
+        stamps = [float(x) for x in open(STAMPS).read().split() if now - float(x) < 120]
+    except (OSError, ValueError):
+        stamps = []
+    if len(stamps) >= 3:
+        os.unlink(STAMPS)
+        fallback()
+    with open(STAMPS, "w") as f:
+        f.write(" ".join(map(str, stamps + [now])))
+
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(os.environ["GREETD_SOCK"])
+    r = req(s, {"type": "create_session", "username": USER})
+    # PAM (greetd-autologin service) may still send info messages; acknowledge them
+    while r.get("type") == "auth_message":
+        if r.get("auth_message_type") in ("secret", "visible"):
+            raise RuntimeError("PAM asked for credentials: %r" % r)
+        r = req(s, {"type": "post_auth_message_response", "response": None})
+    if r.get("type") != "success":
+        raise RuntimeError(r)
+    r = req(s, {"type": "start_session", "cmd": CMD, "env": []})
+    if r.get("type") != "success":
+        raise RuntimeError(r)
+except Exception as e:
+    print("lock-greeter:", e, file=sys.stderr)
+    try:
+        req(s, {"type": "cancel_session"})
+    except Exception:
+        pass
+    fallback()

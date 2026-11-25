@@ -9,6 +9,8 @@ FILES="
 /etc/greetd/regreet.css
 /etc/greetd/data
 /usr/local/bin/greeter-session
+/usr/local/bin/lock-greeter
+/etc/pam.d/greetd-autologin
 /etc/sv/greetd/run
 /etc/sv/tpfand/run
 /etc/sv/tpfand/finish
@@ -43,7 +45,7 @@ for f in $FILES; do
 done
 # Limine wallpaper + Void logo artwork (from the generated assets)
 mkdir -p $D/boot/EFI/limine
-A=~/.hermes/cache/scratch/void/rice-assets/limine-wallpaper.png
+A=~/.hermes/cache/scratch/void/lockgreet/limine-wallpaper.png
 [ -r "$A" ] && cp "$A" $D/boot/EFI/limine/wallpaper.png || echo "  SKIP limine wallpaper (scratch asset gone; repo copy kept)"
 # enabled runit services + package lists
 ls /var/service > $D/runit-services.txt

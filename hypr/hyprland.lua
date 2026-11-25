@@ -114,8 +114,8 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("~/.config/hypr/fnosd play"), { locked
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("~/.config/hypr/fnosd play"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("~/.config/hypr/fnosd prev"), { locked = true })
 hl.bind("SUPER + m", hl.dsp.exec_cmd("~/.config/hypr/tpmode next"))
-hl.bind("SUPER + n", hl.dsp.exec_cmd("swaync-client -t -sw"))   -- notification centre
-hl.bind("SUPER + Escape", hl.dsp.exec_cmd("pkill -x wlogout || wlogout -b 5 -T 450 -B 450 -L 300 -R 300 -c 20 -r 20"))
+hl.bind("SUPER + n", hl.dsp.exec_cmd("swaync-client -t -sw"))   -- notification centre (same as the waybar bell)
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("~/.config/hypr/powermenu"))   -- same menu as the waybar power button
 
 --############### Window rules ################
 hl.window_rule({
@@ -254,6 +254,8 @@ hl.animation({ leaf = "workspaces",  enabled = true, speed = 2.5, bezier = "snap
 local hyprimate_so = os.getenv("HOME") .. "/.local/opt/hypr057/plugins/hyprimate.so"
 local ok_ver, hypr_ver = pcall(hl.version)
 if ok_ver and type(hypr_ver) == "string" and hypr_ver:match("^0%.57") then
+    -- hyprland-session runs Hyprland directly (start-hyprland segfaulted on early boot logins)
+    pcall(hl.config, { misc = { disable_watchdog_warning = true } })
     hl.plugin.load(hyprimate_so)
     -- plugin settings only exist after the plugin registers them; pcall keeps the
     -- first (pre-load) parse from erroring

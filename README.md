@@ -6,11 +6,11 @@ dwm-style keys with Alt as mod. The earlier GNOME setup is kept under gnome/ (le
 
 Boot -> desktop
 ---------------
-  Limine (Void logo wallpaper, Catppuccin palette)
+  Limine (same look as Plymouth: #1e1e2e + Void logo)
     -> Plymouth "void-catppuccin" (LUKS2 passphrase prompt, Void logo)
-    -> greetd initial_session: Hyprland started locked (--locked-cmd hyprlock)
+    -> greetd lock-greeter: logs jp into Hyprland started locked (--locked-cmd hyprlock)
     -> hyprlock (fingerprint or password) -> desktop
-  After logout: ReGreet (graphical, Catppuccin) in cage at 2x; falls back to agreety if it fails.
+  After logout: lock-greeter again (hyprlock is the only login UI); agreety if sessions keep dying.
 
 What's here
 -----------
@@ -35,7 +35,7 @@ What's here
   zsh/ shell/                zshrc (starship, atuin, neofetch), profile (POSIX-clean for greetd)
   bin/topexec                pkexec that keeps cwd + GUI env (aliased to pkexec)
   ghostty/ gtk/              terminal + GTK settings
-  system/                    Void system files: greetd (+ ReGreet config, greeter-session), Limine (+ limine-update kernel hook), Plymouth
+  system/                    Void system files: greetd (lock-greeter, greetd-autologin PAM; old ReGreet config), Limine (+ limine-update kernel hook), Plymouth
                              theme, dracut, tpfand runit service, PAM (polkit fingerprint), modprobe/udev
                              (NVIDIA ASPM workaround, thinkpad fan control), elogind, turnstile, rc.conf
   packages/                  xbps.txt (manually installed Void packages), flatpak-user.txt

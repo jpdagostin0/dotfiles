@@ -1,13 +1,13 @@
 [terminal]
 vt = 7
 
-# Boot: the LUKS passphrase already authenticated you, so go straight into Hyprland,
-# started locked behind hyprlock (fingerprint or password).
-[initial_session]
-command = "/usr/local/bin/hyprland-session --locked-cmd hyprlock"
-user = "jp"
+# No login form: lock-greeter starts Hyprland as jp behind hyprlock (fingerprint or password),
+# at boot (the LUKS passphrase already authenticated you) and again after logout.
+# It falls back to agreety (text login) if sessions keep dying.
+[general]
+# PAM service for sessions created by a greeter; only lets jp in without a password
+service = "greetd-autologin"
 
-# After logging out / if the session dies: ReGreet in cage (falls back to agreety if it cannot start)
 [default_session]
-command = "/usr/local/bin/greeter-session"
+command = "/usr/local/bin/lock-greeter"
 user = "_greeter"

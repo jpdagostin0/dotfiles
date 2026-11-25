@@ -103,6 +103,6 @@
     "custom/power": {
         "format": "󰐥",
         "tooltip": false,
-        "on-click": "pkill -x wlogout || wlogout -b 5 -T 450 -B 450 -L 300 -R 300 -c 20 -r 20"
+        "on-click": "~/.config/hypr/powermenu"   // wmenu strip over the bar (also Super+Escape)
     }
 }
