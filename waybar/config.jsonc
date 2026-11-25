@@ -85,19 +85,19 @@
     },
 
     "custom/notification": {
-        "exec": "swaync-client -swb",
+        // mako-backed; the list opens as a wmenu strip over the bar (~/.config/hypr/notifmenu)
+        "exec": "~/.config/hypr/notifmenu status",
         "return-type": "json",
+        "interval": 10,
+        "signal": 9,
         "format": "{icon}",
         "format-icons": {
             "none": "󰂚", "notification": "󱅫",
-            "dnd-none": "󰂛", "dnd-notification": "󰂛",
-            "inhibited-none": "󰂚", "inhibited-notification": "󱅫",
-            "dnd-inhibited-none": "󰂛", "dnd-inhibited-notification": "󰂛"
+            "dnd-none": "󰂛", "dnd-notification": "󰂛"
         },
         "tooltip": false,
-        "escape": true,
-        "on-click": "swaync-client -t -sw",
-        "on-click-right": "swaync-client -d -sw"
+        "on-click": "~/.config/hypr/notifmenu",
+        "on-click-right": "makoctl mode -t do-not-disturb; pkill -RTMIN+9 -x waybar"
     },
 
     "custom/power": {

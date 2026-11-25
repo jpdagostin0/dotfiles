@@ -1,0 +1,100 @@
+#!/usr/bin/python3
+"""Notification list in the top bar: a wmenu strip over Waybar, like the Alt+P app list.
+Opened by the waybar bell and Super+N (running it again closes it). Backed by mako/makoctl.
+Pick a notification to run its default action (and dismiss it), or Clear all / Do not disturb."""
+import json, os, subprocess, sys
+
+RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+CLEARED = os.path.join(RUN, "notifmenu-cleared")   # "<mako pid> <max cleared id>"
+WMENU = ["wmenu", "-i", "-p", "Notifications", "-f", "Inter Variable Bold 14",
+         "-N", "000000", "-n", "cdd6f4", "-M", "cba6f7", "-m", "000000", "-S", "cba6f7", "-s", "000000"]
+
+def sh(*a):
+    return subprocess.run(a, capture_output=True, text=True).stdout
+
+def items(kind):
+    try:
+        data = json.loads(sh("makoctl", kind, "-j") or "[]")
+    except json.JSONDecodeError:
+        return []
+    if isinstance(data, dict):   # mako < 1.10: {"type":..,"data":[[{"id":{"data":..}}]]}
+        data = [{k: v.get("data") for k, v in n.items()} for n in data.get("data", [[]])[0]]
+    return data
+
+def mako_pid():
+    return sh("pgrep", "-x", "mako").split("\n")[0]
+
+def cleared_upto():
+    try:
+        pid, n = open(CLEARED).read().split()
+        return int(n) if pid == mako_pid() else 0
+    except (OSError, ValueError):
+        return 0
+
+def visible():
+    """active notifications first (newest first), then uncleared history"""
+    act = items("list")
+    ids = {n["id"] for n in act}
+    hist = [n for n in items("history") if n["id"] not in ids and n["id"] > cleared_upto()]
+    return [(n, True) for n in sorted(act, key=lambda n: -n["id"])] + \
+           [(n, False) for n in sorted(hist, key=lambda n: -n["id"])]
+
+def dnd():
+    return "do-not-disturb" in sh("makoctl", "mode").split()
+
+def label(n, active):
+    app = (n.get("app_name") or "").strip()
+    summ = " ".join((n.get("summary") or "").split())
+    body = " ".join((n.get("body") or "").split())
+    t = f"{app}: {summ}" if app and app.lower() not in summ.lower() else summ
+    if body:
+        t += f" \u2014 {body}"
+    if len(t) > 90:
+        t = t[:89] + "\u2026"
+    return ("\u25cf " if active else "  ") + t
+
+def status():
+    """JSON for the waybar bell"""
+    d, v = dnd(), visible()
+    unread = any(a for _, a in v)
+    alt = ("dnd-" if d else "") + ("notification" if unread else "none")
+    print(json.dumps({"text": "", "alt": alt, "class": alt,
+                      "tooltip": f"{len(v)} notification(s)"}))
+
+def menu():
+    if subprocess.run(["pkill", "-x", "wmenu"]).returncode == 0:
+        return
+    v = visible()
+    rows = [(label(n, a), n, a) for n, a in v]
+    extra = []
+    if v:
+        extra.append(("\U000f039f  Clear all", "clear"))
+    extra.append((("\U000f009b  Do not disturb: on" if dnd() else "\U000f009a  Do not disturb: off"), "dnd"))
+    if not v:
+        extra.insert(0, ("No notifications", None))
+    lines = [r[0] for r in rows] + [e[0] for e in extra]
+    choice = subprocess.run(WMENU, input="\n".join(lines) + "\n", capture_output=True, text=True).stdout.rstrip("\n")
+    if not choice:
+        return
+    for text, act in extra:
+        if choice == text:
+            if act == "clear":
+                subprocess.run(["makoctl", "dismiss", "-a", "-h"])
+                top = max([n["id"] for n, _ in v] + [cleared_upto()])
+                open(CLEARED, "w").write(f"{mako_pid()} {top}")
+            elif act == "dnd":
+                subprocess.run(["makoctl", "mode", "-t", "do-not-disturb"])
+            break
+    else:
+        for text, n, active in rows:
+            if choice == text:
+                if active:
+                    acts = n.get("actions") or {}
+                    if "default" in acts:
+                        subprocess.run(["makoctl", "invoke", "-n", str(n["id"]), "default"])
+                    subprocess.run(["makoctl", "dismiss", "-n", str(n["id"])])
+                break
+    subprocess.run(["pkill", "-RTMIN+9", "-x", "waybar"])
+
+if __name__ == "__main__":
+    status() if sys.argv[1:] == ["status"] else menu()

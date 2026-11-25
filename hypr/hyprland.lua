@@ -114,7 +114,7 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("~/.config/hypr/fnosd play"), { locked
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("~/.config/hypr/fnosd play"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("~/.config/hypr/fnosd prev"), { locked = true })
 hl.bind("SUPER + m", hl.dsp.exec_cmd("~/.config/hypr/tpmode next"))
-hl.bind("SUPER + n", hl.dsp.exec_cmd("swaync-client -t -sw"))   -- notification centre (same as the waybar bell)
+hl.bind("SUPER + n", hl.dsp.exec_cmd("~/.config/hypr/notifmenu"))   -- notification list over the bar (same as the waybar bell)
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("~/.config/hypr/powermenu"))   -- same menu as the waybar power button
 
 --############### Window rules ################
@@ -288,7 +288,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swaybg -m fill -i ~/wallpaper.png")
     hl.exec_cmd("waybar")
     hl.exec_cmd("~/.config/hypr/deskclock")   -- desktop clock widget (background layer)
-    hl.exec_cmd("swaync")   -- notifications + history/DND centre (bell in waybar)
+    hl.exec_cmd("mako")   -- notification popups; list/DND via ~/.config/hypr/notifmenu (bell in waybar)
     hl.exec_cmd("hypridle")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("~/.local/bin/harper-linux")

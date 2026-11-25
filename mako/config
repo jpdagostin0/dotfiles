@@ -1,18 +1,25 @@
-# Catppuccin Mocha / Mauve
+# Catppuccin Mocha / Mauve, OLED black. Popups top-right; the list lives in the bar
+# (~/.config/hypr/notifmenu, opened by the waybar bell and Super+N).
 font=Inter Variable 11
 background-color=#000000
 text-color=#cdd6f4
 border-color=#cba6f7
 progress-color=over #313244
-border-size=3
-border-radius=15
+border-size=2
+border-radius=10
 padding=12
 margin=10
 width=360
 icons=1
 icon-path=/home/jp/.local/share/icons/Papirus-Dark
 default-timeout=6000
+max-history=50
+# refresh the waybar bell (custom/notification, signal 9)
+on-notify=exec pkill -RTMIN+9 -x waybar
 
 [urgency=high]
 border-color=#fab387
 default-timeout=0
+
+[mode=do-not-disturb]
+invisible=1
