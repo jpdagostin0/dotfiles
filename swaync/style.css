@@ -1,0 +1,115 @@
+/* Catppuccin Mocha / Mauve on OLED black, matching mako's old look and the bar.
+   Builds on the stock theme and only overrides its variables + a few accents. */
+@import url("file:///etc/xdg/swaync/style.css");
+
+:root {
+  --cc-bg: #000000;
+  --noti-border-color: #cba6f7;
+  --noti-bg: 0, 0, 0;
+  --noti-bg-alpha: 1;
+  --noti-bg-darker: #11111b;
+  --noti-bg-hover: #181825;
+  --noti-bg-focus: #1e1e2e;
+  --noti-close-bg: #313244;
+  --noti-close-bg-hover: #45475a;
+  --text-color: #cdd6f4;
+  --text-color-disabled: #6c7086;
+  --bg-selected: #cba6f7;
+  --border: 2px solid #cba6f7;
+  --border-radius: 10px;
+  --notification-shadow: none;
+  --notification-icon-size: 48px;
+  --font-size-body: 14px;
+  --font-size-summary: 15px;
+}
+
+@define-color cc-bg #000000;
+@define-color noti-border-color #cba6f7;
+@define-color noti-bg #000000;
+@define-color noti-bg-opaque #000000;
+@define-color noti-bg-darker #11111b;
+@define-color noti-bg-hover #181825;
+@define-color noti-bg-hover-opaque #181825;
+@define-color noti-bg-focus #1e1e2e;
+@define-color noti-close-bg #313244;
+@define-color noti-close-bg-hover #45475a;
+@define-color text-color #cdd6f4;
+@define-color text-color-disabled #6c7086;
+@define-color bg-selected #cba6f7;
+
+* {
+  font-family: "Inter Variable", "MonaspiceNe Nerd Font Propo", sans-serif;
+}
+
+.control-center {
+  border: 2px solid #cba6f7;
+  border-radius: 10px;
+}
+
+/* critical notifications get the warning colour, like mako's [urgency=high] */
+.notification.critical {
+  border: 2px solid #fab387;
+}
+
+.widget-title > label {
+  font-weight: 700;
+  color: #cba6f7;
+}
+
+.widget-title > button,
+.widget-dnd > switch {
+  border-radius: 8px;
+}
+
+.widget-dnd > switch:checked {
+  background: #cba6f7;
+}
+
+/* popups: keep them off the bar and the screen edge (same 10px as window gaps) */
+.floating-notifications .notification-row .notification-background {
+  padding: 5px 10px;
+}
+
+.floating-notifications .notification {
+  margin: 5px 0;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 4px;
+}
+
+/* inside the (mauve-bordered) centre, cards get a dim border so borders don't double up */
+.control-center .notification-row .notification-background .notification {
+  border: 1px solid #313244;
+}
+
+.notification-row:focus,
+.notification-row .notification-background:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.widget-dnd > switch slider {
+  background: #cdd6f4;
+}
+
+.widget-title > button {
+  color: #cdd6f4;
+  background: #313244;
+}
+
+/* the focused group/row painted a lighter rectangle behind the rounded card */
+.notification-group:focus,
+.notification-group,
+.control-center .control-center-list .notification .notification-default-action,
+.control-center .control-center-list .notification .notification-action {
+  background: transparent;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  border-radius: var(--border-radius);
+}
+
+.control-center .control-center-list .notification .notification-default-action:hover {
+  background-color: #181825;
+}

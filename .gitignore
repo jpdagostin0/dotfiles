@@ -3,3 +3,4 @@ service/*/log/supervise/
 *.bak-*
 service/turnstile-ready/
 waybar/shift.css
+__pycache__/

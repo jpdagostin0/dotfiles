@@ -7,7 +7,7 @@
    mauve #cba6f7  blue #89b4fa  green #a6e3a1  peach #fab387  yellow #f9e2af  red #f38ba8 */
 * {
     font-family: "Inter Variable", "MonaspiceNe Nerd Font Propo", sans-serif;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     min-height: 0;
     border-radius: 0;
@@ -61,38 +61,55 @@ window#waybar {
     color: #a6adc8;
 }
 
-#tray {
-    padding: 0 8px;
+/* thin dividers between the right-hand groups (dim, so no OLED wear) */
+#tray, #clock, #status {
+    padding: 0 10px;
+    border-left: 1px solid #313244;
 }
+#tray { border-left: none; }
 
 #clock {
-    padding: 0 10px;
     background: transparent;
     color: #cba6f7;
 }
 
+/* status icons: plain text colour; mauve is the one accent, peach/red only for warnings */
+#network,
+#bluetooth,
 #pulseaudio,
 #battery,
+#custom-notification,
 #custom-power {
     font-family: "MonaspiceNe Nerd Font Propo", sans-serif;
-    padding: 0 9px;
+    padding: 0 8px;
     background: transparent;
+    color: #cdd6f4;
 }
 
-#pulseaudio {
-    color: #89b4fa;
+#network.disconnected,
+#bluetooth.off,
+#bluetooth.disabled {
+    color: #6c7086;
+}
+
+#custom-notification.notification,
+#custom-notification.inhibited-notification {
+    color: #cba6f7;
+}
+
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification,
+#custom-notification.dnd-inhibited-none,
+#custom-notification.dnd-inhibited-notification {
+    color: #6c7086;
 }
 
 #pulseaudio.muted {
     color: #6c7086;
 }
 
-#battery {
-    color: #a6e3a1;
-}
-
 #battery.charging {
-    color: #f9e2af;
+    color: #cba6f7;
 }
 
 #battery.warning:not(.charging) {

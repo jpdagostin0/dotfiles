@@ -1,0 +1,7 @@
+#!/bin/sh
+# greetd default_session: ReGreet inside cage at 2x scale (4K panel).
+# Falls back to the plain text greeter if cage/regreet can't start, so you are never locked out.
+export GTK_THEME=Catppuccin-Mauve-Dark XCURSOR_THEME=Quintom_Catppuccin_Mocha_Mauve XCURSOR_SIZE=24
+export XDG_DATA_DIRS="/etc/greetd/data:/usr/local/share:/usr/share"
+cage -s -d -- sh -c 'o=$(wlr-randr | awk "NR==1{print \$1}"); [ -n "$o" ] && wlr-randr --output "$o" --scale 2; exec regreet' \
+  || exec agreety --cmd /usr/local/bin/hyprland-session

@@ -1,0 +1,46 @@
+/* Catppuccin Mocha / Mauve on OLED black; matches waybar, swaync, wmenu */
+* {
+    background-image: none;
+    box-shadow: none;
+    font-family: "Inter Variable", sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+window {
+    background-color: rgba(0, 0, 0, 0.85);
+}
+
+button {
+    color: #cdd6f4;
+    background-color: #000000;
+    border: 2px solid #313244;
+    border-radius: 10px;
+    margin: 8px;
+    /* wlogout's grid isn't homogeneous: give every button the same width.
+       196 = measured so 5 buttons fill exactly the 1920 - 2*300 logical px, i.e. the row is centred */
+    min-width: 196px;
+    background-repeat: no-repeat;
+    background-position: center 40%;
+    background-size: 30%;
+    transition: background-color 120ms ease-in-out, border-color 120ms ease-in-out;
+}
+
+button:focus, button:hover {
+    background-color: #cba6f7;
+    border-color: #cba6f7;
+    color: #000000;
+    outline-style: none;
+}
+
+#lock     { background-image: image(url("icons/lock.png")); }
+#suspend  { background-image: image(url("icons/suspend.png")); }
+#logout   { background-image: image(url("icons/logout.png")); }
+#reboot   { background-image: image(url("icons/reboot.png")); }
+#shutdown { background-image: image(url("icons/shutdown.png")); }
+
+#lock:focus, #lock:hover         { background-image: image(url("icons/lock-dark.png")); }
+#suspend:focus, #suspend:hover   { background-image: image(url("icons/suspend-dark.png")); }
+#logout:focus, #logout:hover     { background-image: image(url("icons/logout-dark.png")); }
+#reboot:focus, #reboot:hover     { background-image: image(url("icons/reboot-dark.png")); }
+#shutdown:focus, #shutdown:hover { background-image: image(url("icons/shutdown-dark.png")); }

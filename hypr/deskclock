@@ -2,7 +2,8 @@
 # Desktop clock widget: GTK3 + gtk-layer-shell on the background layer
 # (sits above the wallpaper, below windows; never takes input).
 # Drifts a few px every minute to avoid OLED burn-in.
-import random
+# Fades out whenever the active workspace has windows (it would sit behind text).
+import json, os, random, subprocess
 import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
@@ -11,6 +12,8 @@ from gi.repository import Gtk, Gdk, GLib, GtkLayerShell
 CSS = b"""
 window { background: transparent; }
 #time { font-family: "Inter Variable"; font-weight: 400; font-size: 96px; color: rgba(203,166,247,0.95); }
+#clockbox { transition: opacity 250ms ease-in-out; }
+#clockbox.hidden { opacity: 0; }
 #date { font-family: "Inter Variable"; font-weight: 600; font-size: 20px; color: rgba(203,166,247,0.70); letter-spacing: 2px; }
 """
 TOP, RIGHT, DRIFT = 80, 80, 12
@@ -33,7 +36,7 @@ if screen.get_rgba_visual():
     win.set_visual(screen.get_rgba_visual())
 win.set_app_paintable(True)
 
-box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, name="clockbox")
 t = Gtk.Label(name="time", xalign=1)
 d = Gtk.Label(name="date", xalign=1)
 box.add(t); box.add(d)
@@ -51,8 +54,48 @@ def tick():
         drift()
     return True
 
+def update_visibility(*_):
+    try:
+        ws = json.loads(subprocess.run(["hyprctl", "-j", "activeworkspace"],
+                                       capture_output=True, timeout=2).stdout)
+        busy = ws.get("windows", 0) > 0
+    except Exception:
+        busy = False
+    ctx = box.get_style_context()
+    (ctx.add_class if busy else ctx.remove_class)("hidden")
+    return False
+
+# Hyprland event socket: re-check on anything that changes what's on screen
+WATCH = (b"workspace>>", b"workspacev2>>", b"focusedmon>>", b"openwindow>>",
+         b"closewindow>>", b"movewindow>>", b"movewindowv2>>", b"changefloatingmode>>")
+
+def on_event(stream, res, _):
+    try:
+        line, _len = stream.read_line_finish(res)
+    except GLib.Error:
+        line = None
+    if line is None:  # socket closed (Hyprland gone)
+        Gtk.main_quit(); return
+    if line.startswith(WATCH):
+        GLib.timeout_add(30, update_visibility)
+    stream.read_line_async(GLib.PRIORITY_DEFAULT, None, on_event, None)
+
+def listen():
+    from gi.repository import Gio
+    sock = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid()), "hypr",
+                        os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", ""), ".socket2.sock")
+    try:
+        conn = Gio.SocketClient().connect(Gio.UnixSocketAddress.new(sock), None)
+    except GLib.Error:
+        return
+    listen.conn = conn  # keep alive
+    stream = Gio.DataInputStream.new(conn.get_input_stream())
+    stream.read_line_async(GLib.PRIORITY_DEFAULT, None, on_event, None)
+
 drift()
 tick()
+update_visibility()
+listen()
 GLib.timeout_add_seconds(1, tick)
 win.connect("destroy", Gtk.main_quit)
 win.show_all()

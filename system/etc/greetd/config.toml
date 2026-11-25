@@ -2,12 +2,12 @@
 vt = 7
 
 # Boot: the LUKS passphrase already authenticated you, so go straight into Hyprland,
-# started locked behind hyprlock (fingerprint or password). tuigreet below is only
-# used after logging out or if the session dies.
+# started locked behind hyprlock (fingerprint or password).
 [initial_session]
 command = "/usr/local/bin/hyprland-session --locked-cmd hyprlock"
 user = "jp"
 
+# After logging out / if the session dies: ReGreet in cage (falls back to agreety if it cannot start)
 [default_session]
-command = "tuigreet --time --time-format '%a %d %b  %H:%M' --battery --remember --asterisks --asterisks-char '•' --title --custom-title ' login ' --greeting 'void  ·  thinker' --width 60 --window-padding 2 --container-padding 2 --prompt-padding 1 --background doom --doom-colors 'magenta,blue,black' --power-shutdown 'loginctl poweroff' --power-reboot 'loginctl reboot' --theme 'border=magenta;title=magenta;greet=green;text=white;prompt=magenta;input=white;time=magenta;action=blue;button=magenta;container=black' --cmd /usr/local/bin/hyprland-session"
+command = "/usr/local/bin/greeter-session"
 user = "_greeter"

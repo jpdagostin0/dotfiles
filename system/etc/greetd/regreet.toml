@@ -1,0 +1,26 @@
+# ReGreet (graphical greetd greeter), Catppuccin Mocha / Mauve to match the desktop.
+skip_selection = false
+
+[background]
+path = "/etc/greetd/wallpaper.png"
+fit = "Cover"
+
+[GTK]
+application_prefer_dark_theme = true
+cursor_theme_name = "Quintom_Catppuccin_Mocha_Mauve"
+cursor_blink = true
+font_name = "Inter Variable 12"
+icon_theme_name = "Papirus-Dark"
+theme_name = "Catppuccin-Mauve-Dark"
+
+[commands]
+reboot = ["loginctl", "reboot"]
+poweroff = ["loginctl", "poweroff"]
+
+[appearance]
+greeting_msg = "Welcome back"
+
+[widget.clock]
+format = "%A, %B %-d   %H:%M"
+resolution = "500ms"
+label_width = 320

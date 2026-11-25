@@ -10,7 +10,7 @@ Boot -> desktop
     -> Plymouth "void-catppuccin" (LUKS2 passphrase prompt, Void logo)
     -> greetd initial_session: Hyprland started locked (--locked-cmd hyprlock)
     -> hyprlock (fingerprint or password) -> desktop
-  tuigreet is the fallback greeter after logout.
+  After logout: ReGreet (graphical, Catppuccin) in cage at 2x; falls back to agreety if it fails.
 
 What's here
 -----------
@@ -22,13 +22,18 @@ What's here
   hypr/topauth               polkit agent: password/fingerprint prompt in the top bar (cmd-polkit + wmenu)
   hypr/oled-guard            OLED burn-in: WayOLED (dims static screens) + rotating hyproled bar mask
   waybar/                    bar (Catppuccin, square blocks), fnosd module next to the clock
-  mako/ fuzzel/ rofi/        notifications / launchers
+  swaync/                    notifications + notification centre (bell in waybar, Super+N)
+  wlogout/                   power menu (bar power icon, Super+Escape)
+  hypr/deskclock             desktop clock widget; fades out when the workspace has windows
+  qt6ct/ Kvantum/            Qt apps: qt6ct -> Kvantum catppuccin-mocha-mauve
+  bat/                       bat theme (Catppuccin Mocha)
+  mako/ fuzzel/ rofi/        legacy notifications / launchers (mako replaced by swaync)
   wayoled/                   WayOLED profile
   service/                   turnstile (runit) user services: ollama, hermes-gateway
   zsh/ shell/                zshrc (starship, atuin, neofetch), profile (POSIX-clean for greetd)
   bin/topexec                pkexec that keeps cwd + GUI env (aliased to pkexec)
   ghostty/ gtk/              terminal + GTK settings
-  system/                    Void system files: greetd, Limine (+ limine-update kernel hook), Plymouth
+  system/                    Void system files: greetd (+ ReGreet config, greeter-session), Limine (+ limine-update kernel hook), Plymouth
                              theme, dracut, tpfand runit service, PAM (polkit fingerprint), modprobe/udev
                              (NVIDIA ASPM workaround, thinkpad fan control), elogind, turnstile, rc.conf
   packages/                  xbps.txt (manually installed Void packages), flatpak-user.txt

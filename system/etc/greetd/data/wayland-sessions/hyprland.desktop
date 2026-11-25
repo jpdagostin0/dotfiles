@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland
+Comment=Hyprland (self-built 0.57 + hyprimate when available)
+Exec=/usr/local/bin/hyprland-session
+Type=Application
+DesktopNames=Hyprland

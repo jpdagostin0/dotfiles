@@ -114,3 +114,11 @@ zip
 zsh
 zstd
 swaybg
+SwayNotificationCenter
+wlogout
+qt6ct
+kvantum
+ReGreet
+cage
+gowall
+wlr-randr

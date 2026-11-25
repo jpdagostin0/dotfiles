@@ -1,0 +1,106 @@
+/* ReGreet: Catppuccin Mocha / Mauve, OLED-black translucent panels like the desktop.
+   Widget tree (ReGreet src/gui/templates.rs): Overlay > Picture (wallpaper),
+   Frame.background (login grid), Frame.background.widget-clock, bottom Box with
+   reboot/poweroff buttons (.destructive-action); login is .suggested-action. */
+
+frame.background {
+  background-color: rgba(0, 0, 0, 0.78);
+  background-image: none;
+  border-radius: 12px;
+}
+
+/* GTK4 draws the frame outline on the frame node itself (no border child node) */
+frame.background {
+  border: 2px solid #cba6f7;
+}
+
+frame.widget-clock {
+  border: 1px solid #313244;
+}
+
+frame.background {
+  padding: 18px 24px;
+}
+
+frame.widget-clock {
+  padding: 6px 18px;
+}
+
+label {
+  color: #cdd6f4;
+}
+
+frame.widget-clock label,
+.widget-clock label,
+#message_label,
+frame.background grid > label:first-child {
+  color: #cba6f7;
+  font-weight: 700;
+}
+
+entry,
+dropdown > button,
+combobox > box > button,
+button.toggle,
+button:not(.suggested-action):not(.destructive-action) {
+  background-color: #11111b;
+  background-image: none;
+  color: #cdd6f4;
+  border: 1px solid #313244;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+entry:focus-within {
+  border-color: #cba6f7;
+  outline-color: #cba6f7;
+}
+
+button.suggested-action {
+  background-color: #cba6f7;
+  background-image: none;
+  color: #000000;
+  border: none;
+  font-weight: 700;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+button.suggested-action label {
+  color: #000000;
+}
+
+button.suggested-action:hover {
+  background-color: #b4befe;
+}
+
+button.destructive-action {
+  background-color: rgba(0, 0, 0, 0.78);
+  background-image: none;
+  border: 1px solid #f38ba8;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+button.destructive-action label {
+  color: #f38ba8;
+  font-weight: 700;
+}
+
+button.destructive-action:hover {
+  background-color: #f38ba8;
+}
+
+button.destructive-action:hover label {
+  color: #000000;
+}
+
+separator {
+  background: transparent;
+}
+
+button.suggested-action:focus,
+button.suggested-action:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

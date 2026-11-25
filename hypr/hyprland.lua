@@ -26,7 +26,7 @@ hl.env("HYPRCURSOR_THEME", "Quintom_Catppuccin_Mocha_Mauve")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("GTK_THEME", "Catppuccin-Mauve-Dark")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")   -- qt6ct -> Kvantum catppuccin-mocha-mauve
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 hl.gesture({
@@ -37,8 +37,8 @@ hl.gesture({
 
 --############### Keybinds (dwm-style, Alt) ################
 local mod = "ALT"
-local dmenu = "wmenu -i -f \"Inter Variable Bold 12\" -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000"
-local menu = "pkill -x wmenu || j4-dmenu-desktop --no-generic --term=ghostty --term-mode=kitty --dmenu='wmenu -i -f \"Inter Variable Bold 12\" -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000'"
+local dmenu = "wmenu -i -f \"Inter Variable Bold 14\" -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000"
+local menu = "pkill -x wmenu || j4-dmenu-desktop --no-generic --term=ghostty --term-mode=kitty --dmenu='wmenu -i -f \"Inter Variable Bold 14\" -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000'"
 
 hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("ghostty"))
 hl.bind(mod .. " + p", hl.dsp.exec_cmd(menu))
@@ -114,6 +114,8 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("~/.config/hypr/fnosd play"), { locked
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("~/.config/hypr/fnosd play"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("~/.config/hypr/fnosd prev"), { locked = true })
 hl.bind("SUPER + m", hl.dsp.exec_cmd("~/.config/hypr/tpmode next"))
+hl.bind("SUPER + n", hl.dsp.exec_cmd("swaync-client -t -sw"))   -- notification centre
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("pkill -x wlogout || wlogout -b 5 -T 450 -B 450 -L 300 -R 300 -c 20 -r 20"))
 
 --############### Window rules ################
 hl.window_rule({
@@ -177,8 +179,8 @@ hl.config({
     -- simple-tiling: inner-gap 10, outer 5; rounded-windows: radius 15, border 4 (#746292)
     general = {
         gaps_in = 5,
-        gaps_out = 5,
-        border_size = 4,
+        gaps_out = 10,
+        border_size = 2,
         col = {
             active_border = "rgb(cba6f7)",
             inactive_border = "rgb(746292)",
@@ -187,7 +189,7 @@ hl.config({
         resize_on_border = true,
     },
     decoration = {
-        rounding = 15,
+        rounding = 10,
         rounding_power = 2,
         shadow = {
             enabled = false,
@@ -284,7 +286,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swaybg -m fill -i ~/wallpaper.png")
     hl.exec_cmd("waybar")
     hl.exec_cmd("~/.config/hypr/deskclock")   -- desktop clock widget (background layer)
-    hl.exec_cmd("mako")
+    hl.exec_cmd("swaync")   -- notifications + history/DND centre (bell in waybar)
     hl.exec_cmd("hypridle")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("~/.local/bin/harper-linux")
