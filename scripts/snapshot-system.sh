@@ -5,6 +5,10 @@ D=~/dotfiles/system
 mkdir -p $D
 FILES="
 /etc/greetd/config.toml
+/etc/greetd/regreet.toml
+/etc/greetd/regreet.css
+/etc/greetd/data
+/usr/local/bin/greeter-session
 /etc/sv/greetd/run
 /etc/sv/tpfand/run
 /etc/sv/tpfand/finish
@@ -39,7 +43,8 @@ for f in $FILES; do
 done
 # Limine wallpaper + Void logo artwork (from the generated assets)
 mkdir -p $D/boot/EFI/limine
-cp ~/.hermes/cache/scratch/void/rice-assets/limine-wallpaper.png $D/boot/EFI/limine/wallpaper.png
+A=~/.hermes/cache/scratch/void/rice-assets/limine-wallpaper.png
+[ -r "$A" ] && cp "$A" $D/boot/EFI/limine/wallpaper.png || echo "  SKIP limine wallpaper (scratch asset gone; repo copy kept)"
 # enabled runit services + package lists
 ls /var/service > $D/runit-services.txt
 xbps-query -m | sed 's/-[0-9][^-]*_[0-9]*$//' | sort > ~/dotfiles/packages/xbps.txt

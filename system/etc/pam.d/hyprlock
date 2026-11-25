@@ -1,1 +1,4 @@
-auth    required    pam_unix.so nullok
+auth     required  pam_unix.so nullok
+# unlock gnome-keyring (login keyring) with the hyprlock password; needed because
+# greetd initial_session autologins without a password
+-auth    optional  pam_gnome_keyring.so

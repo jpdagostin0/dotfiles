@@ -1,24 +1,43 @@
 #!/bin/sh
 # Regenerate /boot/EFI/limine/limine.conf from installed kernels (newest first). Run by kernel hooks.
+# Secure Boot: every file path carries its BLAKE2B hash, the config hash is enrolled into
+# Limine, and the result is signed with the MOK as grubx64.efi (loaded by shimx64.efi).
+# NOTE: the old rice-root.sh overwrites this file with a non-SB version -> "System halted" under SB.
 set -e
-CONF=/boot/EFI/limine/limine.conf
+ESP=/boot/EFI/limine
+CONF=$ESP/limine.conf
+MOK=/etc/secureboot
 CMDLINE=$(cat /etc/default/limine-cmdline)
+h() { b2sum "$1" | cut -d' ' -f1; }
 {
-  cat /etc/limine/head.conf
+  sed "s|^wallpaper: boot():/EFI/limine/wallpaper.png\$|wallpaper: boot():/EFI/limine/wallpaper.png#$(h $ESP/wallpaper.png)|" /etc/limine/head.conf
   n=0
-  for k in $(ls -1 /boot/vmlinuz-* 2>/dev/null | sed 's|^/boot/vmlinuz-||' | sort -rV); do
+  for k in $(ls -1 /boot/vmlinuz-* 2>/dev/null | sed 's|^/boot/vmlinuz-||' | sort -rV | awk '/-hardened/{print;next}{r=r $0 "\n"}END{printf "%s", r}'); do
     [ -f "/boot/initramfs-$k.img" ] || continue
     if [ $n = 0 ]; then echo "/Void Linux"; else echo "/Void Linux ($k)"; fi
     n=$((n+1))
     echo "    comment: kernel $k"
     echo "    protocol: linux"
-    echo "    path: boot():/vmlinuz-$k"
-    echo "    module_path: boot():/initramfs-$k.img"
+    echo "    path: boot():/vmlinuz-$k#$(h /boot/vmlinuz-$k)"
+    echo "    module_path: boot():/initramfs-$k.img#$(h /boot/initramfs-$k.img)"
     echo "    cmdline: $CMDLINE"
     echo
   done
   cat /etc/limine/tail.conf
 } > "$CONF.new"
 mv "$CONF.new" "$CONF"
-# keep the EFI binary in sync with the installed limine package
-cmp -s /usr/share/limine/BOOTX64.EFI /boot/EFI/limine/BOOTX64.EFI || install -m644 /usr/share/limine/BOOTX64.EFI /boot/EFI/limine/BOOTX64.EFI
+# unsigned, unenrolled copy for the plain "Limine" entry (Secure Boot off fallback)
+cmp -s /usr/share/limine/BOOTX64.EFI $ESP/BOOTX64.EFI || install -m644 /usr/share/limine/BOOTX64.EFI $ESP/BOOTX64.EFI
+# enrolled + MOK-signed copy for shim
+if [ -f $MOK/MOK.key ] && [ -f $MOK/MOK.crt ]; then
+  T=$(mktemp)
+  cp /usr/share/limine/BOOTX64.EFI "$T"
+  # shim >=15.4 refuses second stages without an .sbat section (0x1A Security Violation).
+  # Place it at the original SizeOfImage (objdump -h shows raw sizes; .data has bss beyond them).
+  VMA=0x$(objdump -p "$T" | awk '$1=="SizeOfImage"{print $2}')
+  objcopy --add-section .sbat=$MOK/limine-sbat.csv --set-section-flags .sbat=contents,alloc,load,readonly,data --change-section-vma .sbat=$VMA "$T"
+  limine enroll-config --quiet "$T" "$(h $CONF)"
+  sbsign --key $MOK/MOK.key --cert $MOK/MOK.crt --output $ESP/grubx64.efi.new "$T" >/dev/null
+  mv $ESP/grubx64.efi.new $ESP/grubx64.efi
+  rm -f "$T"
+fi

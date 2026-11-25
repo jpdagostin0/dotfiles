@@ -4,6 +4,12 @@
 # Hyprland already logs to $XDG_RUNTIME_DIR/hypr/*/hyprland.log, and printing it on the VT
 # is what flashed log spam between the greeter and the desktop.
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland
+# Self-built Hyprland 0.57.2 (for the hyprimate cube plugin) lives in ~/.local/opt/hypr057.
+# Touch ~/.config/hypr/no-057 to fall back to the distro 0.56 package.
+H57="$HOME/.local/opt/hypr057/bin"
+if [ -x "$H57/Hyprland" ] && [ ! -e "$HOME/.config/hypr/no-057" ]; then
+  export PATH="$H57:$PATH"
+fi
 exec >/dev/null 2>&1
 if command -v start-hyprland >/dev/null; then exec dbus-run-session start-hyprland -- "$@"; fi
 exec dbus-run-session Hyprland "$@"
