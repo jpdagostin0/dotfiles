@@ -12,8 +12,6 @@ from gi.repository import Gtk, Gdk, GLib, GtkLayerShell
 CSS = b"""
 window { background: transparent; }
 #time { font-family: "Inter Variable"; font-weight: 400; font-size: 96px; color: rgba(203,166,247,0.95); }
-#clockbox { transition: opacity 250ms ease-in-out; }
-#clockbox.hidden { opacity: 0; }
 #date { font-family: "Inter Variable"; font-weight: 600; font-size: 20px; color: rgba(203,166,247,0.70); letter-spacing: 2px; }
 """
 TOP, RIGHT, DRIFT = 80, 80, 12
@@ -61,9 +59,28 @@ def update_visibility(*_):
         busy = ws.get("windows", 0) > 0
     except Exception:
         busy = False
-    ctx = box.get_style_context()
-    (ctx.add_class if busy else ctx.remove_class)("hidden")
+    fade_to(0.0 if busy else 1.0)
     return False
+
+# Manual fade: a CSS opacity transition/class toggle didn't repaint this
+# background-layer surface, so step widget opacity and queue redraws instead.
+_fade = {"target": 1.0, "id": 0}
+
+def fade_to(target):
+    _fade["target"] = target
+    if not _fade["id"]:
+        _fade["id"] = GLib.timeout_add(16, _fade_step)
+
+def _fade_step():
+    cur, tgt = box.get_opacity(), _fade["target"]
+    step = 0.08
+    nxt = min(tgt, cur + step) if tgt > cur else max(tgt, cur - step)
+    box.set_opacity(nxt)
+    win.queue_draw()
+    if abs(nxt - tgt) < 1e-3:
+        _fade["id"] = 0
+        return False
+    return True
 
 # Hyprland event socket: re-check on anything that changes what's on screen
 WATCH = (b"workspace>>", b"workspacev2>>", b"focusedmon>>", b"openwindow>>",
