@@ -1,9 +1,12 @@
+/* burn-in pixel shift, rewritten every few minutes by ~/.config/hypr/oled-guard */
+@import "shift.css";
+
 /* Catppuccin Mocha, square dwm-style blocks.
    crust #11111b  mantle #181825  base #1e1e2e  surface0 #313244  surface1 #45475a
    overlay0 #6c7086  subtext0 #a6adc8  text #cdd6f4
    mauve #cba6f7  blue #89b4fa  green #a6e3a1  peach #fab387  yellow #f9e2af  red #f38ba8 */
 * {
-    font-family: "Ubuntu Sans", "MonaspiceNe Nerd Font Propo", sans-serif;
+    font-family: "Inter Variable", "MonaspiceNe Nerd Font Propo", sans-serif;
     font-size: 14px;
     font-weight: 700;
     min-height: 0;
@@ -11,7 +14,7 @@
 }
 
 window#waybar {
-    background: #11111b;
+    background: #000000;
     color: #cdd6f4;
 }
 
@@ -32,14 +35,15 @@ window#waybar {
     color: #6c7086;
 }
 
+/* OLED: no solid bright blocks on always-visible items (burn-in) */
 #workspaces button.active {
-    background: #cba6f7;
-    color: #11111b;
+    background: #313244;
+    color: #cba6f7;
 }
 
 #workspaces button.urgent {
     background: #f38ba8;
-    color: #11111b;
+    color: #000000;
 }
 
 #workspaces button:hover {
@@ -49,7 +53,7 @@ window#waybar {
 }
 
 #workspaces button.active:hover {
-    background: #cba6f7;
+    background: #313244;
 }
 
 #window {
@@ -63,7 +67,7 @@ window#waybar {
 
 #clock {
     padding: 0 10px;
-    background: #313244;
+    background: transparent;
     color: #cba6f7;
 }
 
@@ -72,7 +76,7 @@ window#waybar {
 #custom-power {
     font-family: "MonaspiceNe Nerd Font Propo", sans-serif;
     padding: 0 9px;
-    background: #1e1e2e;
+    background: transparent;
 }
 
 #pulseaudio {
@@ -97,12 +101,12 @@ window#waybar {
 
 #battery.critical:not(.charging) {
     background: #f38ba8;
-    color: #11111b;
+    color: #000000;
 }
 
 #custom-power {
-    background: #cba6f7;
-    color: #11111b;
+    background: transparent;
+    color: #cba6f7;
 }
 
 tooltip {
@@ -121,7 +125,7 @@ tooltip label {
     font-family: "MonaspiceNe Nerd Font Propo", sans-serif;
     padding: 0 10px;
     background: #cba6f7;
-    color: #11111b;
+    color: #000000;
 }
 #custom-fnosd.brightness { background: #f9e2af; }
 #custom-fnosd.volume     { background: #89b4fa; }
@@ -133,4 +137,4 @@ tooltip label {
 #custom-fnosd.mode-balanced    { background: #89b4fa; }
 #custom-fnosd.mode-dynamic     { background: #f9e2af; }
 #custom-fnosd.mode-performance { background: #f38ba8; }
-#custom-fnosd.auth { background: #f38ba8; color: #11111b; }
+#custom-fnosd.auth { background: #f38ba8; color: #000000; }

@@ -6,9 +6,9 @@ if [ -d /run/systemd/system ]; then
 else
   dbus-update-activation-environment --all
   pgrep -u "$(id -u)" -x pipewire >/dev/null || pipewire &
-  # polkit agent: top-bar prompt (wmenu + waybar) via cmd-polkit; fall back to polkit-gnome
-  if command -v cmd-polkit-agent >/dev/null; then ~/.config/hypr/topauth agent &
-  else /usr/libexec/polkit-gnome-authentication-agent-1 &
-  fi
+  # polkit agent: top-bar prompt (wmenu + waybar) via cmd-polkit
+  ~/.config/hypr/topauth agent &
+  # login keyring has a blank password (disk is LUKS-encrypted) so it opens without a prompt;
+  # --start just registers the PAM-started daemon on this session's D-Bus
   gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1 &
 fi

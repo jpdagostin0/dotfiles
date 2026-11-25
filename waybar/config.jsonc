@@ -1,6 +1,7 @@
 // GNOME top bar port: space-bar workspaces left, clock before status menu on the right.
 {
     "layer": "top",
+    "reload_style_on_change": true,
     "position": "top",
     "height": 22,
     "spacing": 4,
@@ -44,7 +45,27 @@
 
     "group/status": {
         "orientation": "horizontal",
-        "modules": ["pulseaudio", "battery", "custom/power"]
+        "modules": ["network", "bluetooth", "pulseaudio", "battery", "custom/power"]
+    },
+
+    "network": {
+        "format-wifi": "󰤨",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤭",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
+        "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
+        "on-click": "ghostty --title=nmtui -e nmtui"
+    },
+
+    "bluetooth": {
+        "format": "󰂯",
+        "format-disabled": "󰂲",
+        "format-off": "󰂲",
+        "format-connected": "󰂱",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "on-click": "ghostty --title=bluetoothctl -e bluetoothctl",
+        "on-click-right": "bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on"
     },
 
     "pulseaudio": {
@@ -66,6 +87,6 @@
     "custom/power": {
         "format": "󰐥",
         "tooltip": false,
-        "on-click": "printf 'Lock\\nSuspend\\nLog Out\\nRestart\\nPower Off' | wmenu -i -f \"Ubuntu Sans Bold 12\" -N 11111b -n cdd6f4 -S cba6f7 -s 11111b | { read c; case \"$c\" in Lock) loginctl lock-session;; Suspend) loginctl suspend;; 'Log Out') hyprctl dispatch exit;; Restart) loginctl reboot;; 'Power Off') loginctl poweroff;; esac; }"
+        "on-click": "printf 'Lock\\nSuspend\\nLog Out\\nRestart\\nPower Off' | wmenu -i -f \"Inter Variable Bold 12\" -N 000000 -n cdd6f4 -S cba6f7 -s 000000 | { read c; case \"$c\" in Lock) loginctl lock-session;; Suspend) loginctl suspend;; 'Log Out') hyprctl dispatch 'hl.dsp.exit()';; Restart) loginctl reboot;; 'Power Off') loginctl poweroff;; esac; }"
     }
 }

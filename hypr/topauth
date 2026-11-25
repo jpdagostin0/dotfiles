@@ -14,8 +14,8 @@ import json, os, signal, subprocess, sys, threading, time
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 STATE = f"{RUN}/fnosd"
 TOK = f"{RUN}/fnosd.tok"
-WMENU = ["wmenu", "-P", "-i", "-f", "Ubuntu Sans Bold 12",
-         "-N", "11111b", "-n", "cdd6f4", "-M", "f38ba8", "-m", "11111b", "-S", "cba6f7", "-s", "11111b"]
+WMENU = ["wmenu", "-P", "-i", "-f", "Inter Variable Bold 12",
+         "-N", "000000", "-n", "cdd6f4", "-M", "f38ba8", "-m", "000000", "-S", "cba6f7", "-s", "000000"]
 
 def bar(text, cls="auth", hide_after=None):
     """Show text in the waybar fnosd block (stays until replaced unless hide_after)."""

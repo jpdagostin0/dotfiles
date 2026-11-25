@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+# Desktop clock widget: GTK3 + gtk-layer-shell on the background layer
+# (sits above the wallpaper, below windows; never takes input).
+# Drifts a few px every minute to avoid OLED burn-in.
+import random
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+from gi.repository import Gtk, Gdk, GLib, GtkLayerShell
+
+CSS = b"""
+window { background: transparent; }
+#time { font-family: "Inter Variable"; font-weight: 400; font-size: 96px; color: rgba(203,166,247,0.95); }
+#date { font-family: "Inter Variable"; font-weight: 600; font-size: 20px; color: rgba(203,166,247,0.70); letter-spacing: 2px; }
+"""
+TOP, RIGHT, DRIFT = 80, 80, 12
+
+win = Gtk.Window()
+GtkLayerShell.init_for_window(win)
+GtkLayerShell.set_namespace(win, "deskclock")
+GtkLayerShell.set_layer(win, GtkLayerShell.Layer.BACKGROUND)
+GtkLayerShell.set_anchor(win, GtkLayerShell.Edge.TOP, True)
+GtkLayerShell.set_anchor(win, GtkLayerShell.Edge.RIGHT, True)
+GtkLayerShell.set_exclusive_zone(win, -1)
+GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.NONE)
+
+prov = Gtk.CssProvider()
+prov.load_from_data(CSS)
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov,
+                                         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+screen = win.get_screen()
+if screen.get_rgba_visual():
+    win.set_visual(screen.get_rgba_visual())
+win.set_app_paintable(True)
+
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+t = Gtk.Label(name="time", xalign=1)
+d = Gtk.Label(name="date", xalign=1)
+box.add(t); box.add(d)
+win.add(box)
+
+def drift():
+    GtkLayerShell.set_margin(win, GtkLayerShell.Edge.TOP, TOP + random.randint(-DRIFT, DRIFT))
+    GtkLayerShell.set_margin(win, GtkLayerShell.Edge.RIGHT, RIGHT + random.randint(-DRIFT, DRIFT))
+
+def tick():
+    now = GLib.DateTime.new_now_local()
+    t.set_text(now.format("%H:%M"))
+    d.set_text(now.format("%A, %B %-d").upper())
+    if now.get_second() == 0:
+        drift()
+    return True
+
+drift()
+tick()
+GLib.timeout_add_seconds(1, tick)
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+# input passthrough: empty input region
+win.get_window().input_shape_combine_region(__import__("cairo").Region(), 0, 0)
+Gtk.main()

@@ -24,7 +24,7 @@ What's here
   waybar/                    bar (Catppuccin, square blocks), fnosd module next to the clock
   mako/ fuzzel/ rofi/        notifications / launchers
   wayoled/                   WayOLED profile
-  service/                   turnstile (runit) user services: ollama, hermes-gateway, herdr-t3connect
+  service/                   turnstile (runit) user services: ollama, hermes-gateway
   zsh/ shell/                zshrc (starship, atuin, neofetch), profile (POSIX-clean for greetd)
   bin/topexec                pkexec that keeps cwd + GUI env (aliased to pkexec)
   ghostty/ gtk/              terminal + GTK settings

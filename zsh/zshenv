@@ -1,2 +1,4 @@
 . "$HOME/.cargo/env"
 export THEOS=~/theos
+
+[ -f "$HOME/.config/no-telemetry.sh" ] && . "$HOME/.config/no-telemetry.sh"

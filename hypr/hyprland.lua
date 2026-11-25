@@ -37,8 +37,8 @@ hl.gesture({
 
 --############### Keybinds (dwm-style, Alt) ################
 local mod = "ALT"
-local dmenu = "wmenu -i -f \"Ubuntu Sans Bold 12\" -N 11111b -n cdd6f4 -M cba6f7 -m 11111b -S cba6f7 -s 11111b"
-local menu = "pkill -x wmenu || j4-dmenu-desktop --no-generic --term=ghostty --term-mode=kitty --dmenu='wmenu -i -f \"Ubuntu Sans Bold 12\" -N 11111b -n cdd6f4 -M cba6f7 -m 11111b -S cba6f7 -s 11111b'"
+local dmenu = "wmenu -i -f \"Inter Variable Bold 12\" -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000"
+local menu = "pkill -x wmenu || j4-dmenu-desktop --no-generic --term=ghostty --term-mode=kitty --dmenu='wmenu -i -f \"Inter Variable Bold 12\" -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000'"
 
 hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("ghostty"))
 hl.bind(mod .. " + p", hl.dsp.exec_cmd(menu))
@@ -156,6 +156,19 @@ hl.window_rule({
     pin = true,
 })
 
+-- Helium new tab page: see the wallpaper through it. Chromium can't make
+-- just the page background transparent, so fade the whole window while the
+-- title is the NTP (rules re-evaluate on title change).
+hl.window_rule({
+    name = "helium-ntp-see-through",
+    match = {
+        class = "^(helium)$",
+        title = "^New Tab - Helium$",
+    },
+    opacity = "0.7 0.7",
+    no_blur = true,
+})
+
 --############### Look & feel / input ################
 hl.config({
     xwayland = {
@@ -179,6 +192,9 @@ hl.config({
         shadow = {
             enabled = false,
         },
+        -- focus cue + less OLED wear on unfocused windows
+        dim_inactive = true,
+        dim_strength = 0.1,
         blur = {
             enabled = true,
             size = 4,
@@ -186,7 +202,7 @@ hl.config({
         },
     },
     animations = {
-        enabled = false,
+        enabled = true,
     },
     -- simple-tiling: master-ratio 55, new windows become master
     master = {
@@ -198,6 +214,8 @@ hl.config({
         disable_splash_rendering = true,
         force_default_wallpaper = 0,
         focus_on_activate = true,
+        -- lets hyprlock be relaunched if it crashes instead of a dead red lock screen
+        allow_session_lock_restore = true,
     },
     ecosystem = {
         no_update_news = true,
@@ -208,19 +226,66 @@ hl.config({
         touchpad = {
             natural_scroll = true,
             tap_to_click = true,
+            -- allow pointer movement/taps while typing (default true blocks the touchpad)
+            disable_while_typing = false,
         },
     },
 })
 
+--############### Animations: short and subtle ################
+hl.curve("snappy", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.0} } })
+hl.curve("outQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
+-- gentle ease-in-out for the cube turn (outQuint front-loads the spin and felt jarring)
+hl.curve("cubeEase", { type = "bezier", points = { {0.45, 0}, {0.25, 1} } })
+hl.animation({ leaf = "global",      enabled = true, speed = 3,   bezier = "snappy" })
+hl.animation({ leaf = "windowsIn",   enabled = true, speed = 2.5, bezier = "outQuint", style = "popin 90%" })
+hl.animation({ leaf = "windowsOut",  enabled = true, speed = 2,   bezier = "outQuint", style = "popin 90%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.5, bezier = "snappy" })
+hl.animation({ leaf = "border",      enabled = true, speed = 3,   bezier = "outQuint" })
+hl.animation({ leaf = "fade",        enabled = true, speed = 2.5, bezier = "outQuint" })
+hl.animation({ leaf = "layers",      enabled = true, speed = 2.5, bezier = "outQuint", style = "fade" })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 2.5, bezier = "snappy",   style = "slide" })
+
+--############### Cube workspace switch (hyprimate plugin) ################
+-- Needs the self-built Hyprland 0.57.2 in ~/.local/opt/hypr057 (see /usr/local/bin/hyprland-session).
+-- Skipped on the distro 0.56 build so the fallback session still parses.
+local hyprimate_so = os.getenv("HOME") .. "/.local/opt/hypr057/plugins/hyprimate.so"
+local ok_ver, hypr_ver = pcall(hl.version)
+if ok_ver and type(hypr_ver) == "string" and hypr_ver:match("^0%.57") then
+    hl.plugin.load(hyprimate_so)
+    -- plugin settings only exist after the plugin registers them; pcall keeps the
+    -- first (pre-load) parse from erroring
+    pcall(hl.config, {
+        decoration = { wobble = { enabled = false } },
+        plugin = { hyprimate = {
+            window = { enabled = false },   -- only the workspace cube, no liquid windows
+            workspace = {
+                enabled = true,
+                style = "cube",
+                options = { cube = {
+                    variant = "solid",       -- "inside_out" = inner walls of a room
+                    duration = 500,
+                    curve = "cubeEase",
+                    solid = { cube_tilt = 0, zoom = 0.12 },
+                } },
+            },
+        } },
+    })
+    -- tap Super alone: interactive cube overview of all workspaces
+    -- (arrows/h/l/scroll/drag spin, click/Enter/1-9 pick, Esc/Super cancel)
+    hl.bind("SUPER + Super_L", function()
+        pcall(function() hl.plugin.hyprimate.cube_overview("toggle") end)
+    end, { release = true })
+end
+
 --############### Autostart ################
 hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/autostart.sh")
-    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("swaybg -m fill -i ~/wallpaper.png")
     hl.exec_cmd("waybar")
+    hl.exec_cmd("~/.config/hypr/deskclock")   -- desktop clock widget (background layer)
     hl.exec_cmd("mako")
     hl.exec_cmd("hypridle")
-    hl.exec_cmd("nm-applet --indicator")
-    hl.exec_cmd("blueman-applet")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("~/.local/bin/harper-linux")
     hl.exec_cmd("~/.local/bin/tpfand-panel")
@@ -231,5 +296,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme Quintom_Catppuccin_Mocha_Mauve")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface font-name 'Inter Variable 11'")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface document-font-name 'Inter Variable 11'")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface monospace-font-name 'MonaspiceNe Nerd Font Mono 11'")
 end)
 

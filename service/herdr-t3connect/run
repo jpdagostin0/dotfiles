@@ -1,4 +1,0 @@
-#!/bin/sh
-export HOME=/home/jp PATH=/home/jp/.local/bin:/usr/local/bin:/usr/bin:/bin HERDR_T3CONNECT_PORT=3773 T3CODE_TELEMETRY_ENABLED=false
-cd /home/jp || exit 1
-exec /home/jp/.nvm/versions/node/v26.13.0/bin/node /home/jp/.local/share/herdr-t3connect/app/bin/herdr-t3connect.mjs 2>&1

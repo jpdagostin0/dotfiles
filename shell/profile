@@ -36,3 +36,5 @@ export SWIFTLY_TOOLCHAINS_DIR='/home/jp/.local/share/swiftly/toolchains'
 case ":$PATH:" in *":$SWIFTLY_BIN_DIR:"*) ;; *) PATH="$SWIFTLY_BIN_DIR:$PATH" ;; esac
 export PATH
 . "$HOME/.cargo/env"
+
+[ -f "$HOME/.config/no-telemetry.sh" ] && . "$HOME/.config/no-telemetry.sh"
