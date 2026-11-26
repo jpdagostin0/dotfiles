@@ -11,6 +11,7 @@ FILES="
 /usr/local/bin/greeter-session
 /usr/local/bin/lock-greeter
 /etc/pam.d/greetd-autologin
+/etc/pam.d/greetd-greeter
 /etc/sv/greetd/run
 /etc/sv/tpfand/run
 /etc/sv/tpfand/finish

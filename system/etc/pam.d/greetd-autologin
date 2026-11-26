@@ -1,11 +1,11 @@
 #%PAM-1.0
 # Used by greetd for sessions requested by /usr/local/bin/lock-greeter (only _greeter can reach
 # the greetd socket). jp logs in without a password; hyprlock is the authentication. Anyone else
-# is denied, so agreety (the fallback) can't be used for other users without fixing this file.
+# is denied. (No pam_deny: pam_succeed_if returns IGNORE for setcred, so a jump-over-deny
+# stack makes pam_setcred fail with CRED_ERR.) The greeter itself uses /etc/pam.d/greetd-greeter.
 auth       requisite    pam_nologin.so
-auth       [success=1 default=ignore] pam_succeed_if.so quiet user = jp
-auth       requisite    pam_deny.so
-auth       optional     pam_permit.so
+auth       requisite    pam_succeed_if.so quiet user = jp
+auth       required     pam_permit.so
 account    include      system-local-login
 session    include      system-local-login
 -session   optional     pam_gnome_keyring.so auto_start
