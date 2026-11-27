@@ -99,14 +99,12 @@ hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ monitor = "r" }))
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-hl.bind("Print", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grim - | wl-copy"))
--- ThinkPad Fn row: F9 (code 452, notification-centre key) = full screenshot, F10 (453, pickup-phone
--- key) = screenshot menu, F12 (star key, XF86Favorites) = favorites menu. F9/F10 have no keysym in
--- the default keymap, hence code:.
-hl.bind("code:452", hl.dsp.exec_cmd("~/.local/bin/screenshot full"))
-hl.bind("code:453", hl.dsp.exec_cmd("~/.config/hypr/shotmenu"))
-hl.bind("XF86Favorites", hl.dsp.exec_cmd("~/.config/hypr/favmenu"))
+-- ThinkPad Fn row (measured with evdev): Fn+F9 sends KEY_WAKEUP + Print, Fn+F10 sends
+-- KEY_SELECTIVE_SCREENSHOT (634 -> xkb code 642, no keysym), Fn+F12 (star) sends XF86Favorites.
+hl.bind("Print", hl.dsp.exec_cmd("~/.local/bin/screenshot full now"))          -- Fn+F9: instant full screenshot
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot region now"))
+hl.bind("code:642", hl.dsp.exec_cmd("~/.config/hypr/shotmenu"))               -- Fn+F10: screenshot menu
+hl.bind("XF86Favorites", hl.dsp.exec_cmd("~/.config/hypr/favmenu"))           -- Fn+F12: favorites menu
 hl.bind(mod .. " + v", hl.dsp.exec_cmd("cliphist list | " .. dmenu .. " | cliphist decode | wl-copy"))
 
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.config/hypr/fnosd vol-up"), { locked = true, repeating = true })
