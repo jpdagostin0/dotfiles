@@ -1,0 +1,14 @@
+#!/bin/sh
+# Screenshot menu in the top bar (Fn+F10): a wmenu strip over Waybar, like Alt+P.
+# Captures via ~/.local/bin/screenshot (saved to ~/Pictures/Screenshots + clipboard).
+# Running it again closes it. Fn+F9 takes a full screenshot directly.
+pkill -x wmenu && exit 0
+choice=$(printf '%s\n' "󰩭  Region" "󰖯  Window" "󰍹  Screen" "󰍺  All screens" |
+  wmenu -i -p "Screenshot" -f "Inter Variable Bold 14" \
+    -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000)
+case "$choice" in
+  *Region)          exec ~/.local/bin/screenshot region ;;
+  *Window)          exec ~/.local/bin/screenshot window ;;
+  *Screen)          exec ~/.local/bin/screenshot output ;;
+  *"All screens")   exec ~/.local/bin/screenshot full ;;
+esac

@@ -1,0 +1,78 @@
+#!/usr/bin/python3
+"""Favorites menu in the top bar (Fn+F12, the star key): a wmenu strip over Waybar, like Alt+P.
+Lists favorite apps (desktop IDs in ~/.config/hypr/favorites), plus Add/Remove favorite.
+Running it again while a wmenu is open closes it."""
+import os, subprocess, sys
+import gi
+gi.require_version("Gio", "2.0")
+gi.require_version("GioUnix", "2.0")
+from gi.repository import Gio, GioUnix
+
+FAVS = os.path.expanduser("~/.config/hypr/favorites")
+DEFAULT = ["helium.desktop", "com.mitchellh.ghostty.desktop", "fjordlauncher.desktop"]
+ADD, REMOVE = "󰐕  Add favorite", "󰍴  Remove favorite"
+WMENU = ["wmenu", "-i", "-f", "Inter Variable Bold 14",
+         "-N", "000000", "-n", "cdd6f4", "-M", "cba6f7", "-m", "000000", "-S", "cba6f7", "-s", "000000"]
+
+def pick(prompt, options):
+    if not options:
+        return None
+    r = subprocess.run(WMENU + ["-p", prompt], input="\n".join(options) + "\n",
+                       capture_output=True, text=True)
+    return r.stdout.strip() or None
+
+def load():
+    try:
+        ids = [l.strip() for l in open(FAVS) if l.strip()]
+    except FileNotFoundError:
+        ids = DEFAULT
+        save(ids)
+    return ids
+
+def save(ids):
+    with open(FAVS, "w") as f:
+        f.write("".join(i + "\n" for i in ids))
+
+def app(i):
+    try:
+        return GioUnix.DesktopAppInfo.new(i)
+    except TypeError:
+        return None
+
+def labelled(ids):
+    """{label: id} for ids that resolve to an installed app, de-duplicating names"""
+    out = {}
+    for i in ids:
+        a = app(i)
+        if a is None:
+            continue
+        name = a.get_name()
+        out[name if name not in out else f"{name} ({i})"] = i
+    return out
+
+def main():
+    if subprocess.run(["pkill", "-x", "wmenu"]).returncode == 0:
+        return
+    ids = load()
+    favs = labelled(ids)
+    choice = pick("Favorites", list(favs) + [ADD, REMOVE])
+    if choice is None:
+        return
+    if choice == ADD:
+        apps = {}
+        for a in Gio.AppInfo.get_all():
+            if a.should_show() and a.get_id() not in ids:
+                apps[a.get_id()] = a
+        opts = labelled(sorted(apps, key=lambda i: apps[i].get_name().lower()))
+        new = pick("Add favorite", list(opts))
+        if new in opts:
+            save(ids + [opts[new]])
+    elif choice == REMOVE:
+        old = pick("Remove favorite", list(favs))
+        if old in favs:
+            save([i for i in ids if i != favs[old]])
+    elif choice in favs:
+        app(favs[choice]).launch([], None)
+
+if __name__ == "__main__":
+    sys.exit(main())
