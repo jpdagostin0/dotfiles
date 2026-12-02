@@ -20,13 +20,13 @@ hl.monitor({
 
 
 --############### Environment ################
-hl.env("XCURSOR_THEME", "Quintom_Catppuccin_Mocha_Mauve")
+hl.env("XCURSOR_THEME", "Quintom_Orange")
 hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_THEME", "Quintom_Catppuccin_Mocha_Mauve")
+hl.env("HYPRCURSOR_THEME", "Quintom_Orange")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("GTK_THEME", "Catppuccin-Mauve-Dark")
+hl.env("GTK_THEME", "Catppuccin-Peach-Dark-BK")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")   -- qt6ct -> Kvantum catppuccin-mocha-mauve
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")   -- qt6ct -> Kvantum catppuccin-mocha-orange
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 hl.gesture({
@@ -289,10 +289,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("tailscale systray")   -- Tailscale tray icon (jp is tailscaled operator)
     hl.exec_cmd("~/.config/hypr/tpmode watch")
     hl.exec_cmd("~/.config/hypr/oled-guard")   -- OLED burn-in: WayOLED + rotating bar mask
-    hl.exec_cmd("hyprctl setcursor Quintom_Catppuccin_Mocha_Mauve 24")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme Catppuccin-Mauve-Dark")
+    hl.exec_cmd("hyprctl setcursor Quintom_Orange 24")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme Catppuccin-Peach-Dark-BK")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme Quintom_Catppuccin_Mocha_Mauve")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme Quintom_Orange")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface font-name 'Inter Variable 11'")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface document-font-name 'Inter Variable 11'")

@@ -1,7 +1,7 @@
 dotfiles
 ========
 
-Void Linux (runit) + Hyprland 0.56 (Lua config) on a ThinkPad P1 Gen 7, Catppuccin Mocha / Mauve.
+Void Linux (runit) + Hyprland 0.56 (Lua config) on a ThinkPad P1 Gen 7, orange on OLED black (GTK: Catppuccin-Peach-Dark-BK built with `--tweaks black radius 0`, accent sed to #ff8f40; cursor Quintom_Orange via scripts/recolor-cursor.py).
 dwm-style keys with Alt as mod. The earlier GNOME setup is kept under gnome/ (legacy).
 
 Boot -> desktop
@@ -25,7 +25,7 @@ What's here
   swaync/                    notifications + notification centre (bell in waybar, Super+N)
   wlogout/                   power menu (bar power icon, Super+Escape)
   hypr/deskclock             desktop clock widget; fades out when the workspace has windows
-  qt6ct/ Kvantum/            Qt apps: qt6ct -> Kvantum catppuccin-mocha-mauve
+  qt6ct/ Kvantum/            Qt apps: qt6ct -> Kvantum catppuccin-mocha-orange (upstream peach, #fab387 -> #ff8f40)
   bat/                       bat theme (Catppuccin Mocha)
   wallpaper-recolor/         browser app (WebGL) to recolor the wallpaper with the Catppuccin palette;
                              launcher "Wallpaper Recolor" (Alt+P), serves on 127.0.0.1:8765
