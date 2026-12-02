@@ -162,19 +162,6 @@ hl.window_rule({
     pin = true,
 })
 
--- Helium new tab page: see the wallpaper through it. Chromium can't make
--- just the page background transparent, so fade the whole window while the
--- title is the NTP (rules re-evaluate on title change).
-hl.window_rule({
-    name = "helium-ntp-see-through",
-    match = {
-        class = "^(helium)$",
-        title = "^New Tab - Helium$",
-    },
-    opacity = "0.7 0.7",
-    no_blur = true,
-})
-
 --############### Look & feel / input ################
 hl.config({
     xwayland = {
@@ -297,6 +284,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("~/.local/bin/harper-linux")
     hl.exec_cmd("~/.local/bin/tpfand-panel")
+    hl.exec_cmd("~/.local/bin/trawl")   -- trawl metasearch on :8088, tray icon (built with -tags tray from ~/src/trawl)
+    hl.exec_cmd("tailscale systray")   -- Tailscale tray icon (jp is tailscaled operator)
     hl.exec_cmd("~/.config/hypr/tpmode watch")
     hl.exec_cmd("~/.config/hypr/oled-guard")   -- OLED burn-in: WayOLED + rotating bar mask
     hl.exec_cmd("hyprctl setcursor Quintom_Catppuccin_Mocha_Mauve 24")
