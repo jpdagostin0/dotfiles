@@ -12,7 +12,7 @@ FAVS = os.path.expanduser("~/.config/hypr/favorites")
 DEFAULT = ["helium.desktop", "com.mitchellh.ghostty.desktop", "fjordlauncher.desktop"]
 ADD, REMOVE = "󰐕  Add favorite", "󰍴  Remove favorite"
 WMENU = ["wmenu", "-i", "-f", "Inter Variable Bold 14",
-         "-N", "000000", "-n", "cdd6f4", "-M", "cba6f7", "-m", "000000", "-S", "cba6f7", "-s", "000000"]
+         "-N", "000000", "-n", "f2e4d4", "-M", "ff8f40", "-m", "000000", "-S", "ff8f40", "-s", "000000"]
 
 def pick(prompt, options):
     if not options:

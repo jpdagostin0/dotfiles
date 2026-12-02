@@ -15,7 +15,7 @@ RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 STATE = f"{RUN}/fnosd"
 TOK = f"{RUN}/fnosd.tok"
 WMENU = ["wmenu", "-P", "-i", "-f", "Inter Variable Bold 14",
-         "-N", "000000", "-n", "cdd6f4", "-M", "f38ba8", "-m", "000000", "-S", "cba6f7", "-s", "000000"]
+         "-N", "000000", "-n", "f2e4d4", "-M", "ff5a4a", "-m", "000000", "-S", "ff8f40", "-s", "000000"]
 
 def bar(text, cls="auth", hide_after=None):
     """Show text in the waybar fnosd block (stays until replaced unless hide_after)."""

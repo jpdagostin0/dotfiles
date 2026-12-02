@@ -4,7 +4,7 @@
 pkill -x wmenu && exit 0
 choice=$(printf '%s\n' "󰌾  Lock" "󰤄  Suspend" "󰍃  Log out" "󰜉  Reboot" "󰐥  Power off" |
   wmenu -i -p "Power" -f "Inter Variable Bold 14" \
-    -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000)
+    -N 000000 -n f2e4d4 -M ff8f40 -m 000000 -S ff8f40 -s 000000)
 case "$choice" in
   *Lock)        loginctl lock-session ;;
   *Suspend)     loginctl suspend ;;

@@ -7,7 +7,7 @@ import json, os, subprocess, sys
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 CLEARED = os.path.join(RUN, "notifmenu-cleared")   # "<mako pid> <max cleared id>"
 WMENU = ["wmenu", "-i", "-p", "Notifications", "-f", "Inter Variable Bold 14",
-         "-N", "000000", "-n", "cdd6f4", "-M", "cba6f7", "-m", "000000", "-S", "cba6f7", "-s", "000000"]
+         "-N", "000000", "-n", "f2e4d4", "-M", "ff8f40", "-m", "000000", "-S", "ff8f40", "-s", "000000"]
 
 def sh(*a):
     return subprocess.run(a, capture_output=True, text=True).stdout

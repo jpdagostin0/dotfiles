@@ -34,7 +34,7 @@
         "tooltip-format": "<tt>{calendar}</tt>",
         "calendar": {
             "format": {
-                "today": "<span color='#cba6f7'><b>{}</b></span>"
+                "today": "<span color='#ff8f40'><b>{}</b></span>"
             }
         }
     },

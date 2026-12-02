@@ -1,10 +1,10 @@
 /* burn-in pixel shift, rewritten every few minutes by ~/.config/hypr/oled-guard */
 @import "shift.css";
 
-/* Catppuccin Mocha, square dwm-style blocks.
-   crust #11111b  mantle #181825  base #1e1e2e  surface0 #313244  surface1 #45475a
-   overlay0 #6c7086  subtext0 #a6adc8  text #cdd6f4
-   mauve #cba6f7  blue #89b4fa  green #a6e3a1  peach #fab387  yellow #f9e2af  red #f38ba8 */
+/* Orange on OLED black, square dwm-style blocks.
+   base #1a120c  surface0 #2e2119  surface1 #46322a
+   overlay #8a6f5a  subtext #c4ad98  text #f2e4d4
+   accent orange #ff8f40  amber #ffb86b  olive #c9d46a  warn #ffd15c  yellow #ffe08a  red #ff5a4a */
 * {
     font-family: "Inter Variable", "MonaspiceNe Nerd Font Propo", sans-serif;
     font-size: 16px;
@@ -15,7 +15,7 @@
 
 window#waybar {
     background: #000000;
-    color: #cdd6f4;
+    color: #f2e4d4;
 }
 
 #workspaces {
@@ -28,52 +28,52 @@ window#waybar {
     border: none;
     border-radius: 0;
     background: transparent;
-    color: #cdd6f4;
+    color: #f2e4d4;
 }
 
 #workspaces button.empty {
-    color: #6c7086;
+    color: #8a6f5a;
 }
 
 /* OLED: no solid bright blocks on always-visible items (burn-in) */
 #workspaces button.active {
-    background: #313244;
-    color: #cba6f7;
+    background: #2e2119;
+    color: #ff8f40;
 }
 
 #workspaces button.urgent {
-    background: #f38ba8;
+    background: #ff5a4a;
     color: #000000;
 }
 
 #workspaces button:hover {
-    background: #313244;
+    background: #2e2119;
     box-shadow: none;
     text-shadow: none;
 }
 
 #workspaces button.active:hover {
-    background: #313244;
+    background: #2e2119;
 }
 
 #window {
     font-weight: 400;
-    color: #a6adc8;
+    color: #c4ad98;
 }
 
 /* thin dividers between the right-hand groups (dim, so no OLED wear) */
 #tray, #clock, #status {
     padding: 0 10px;
-    border-left: 1px solid #313244;
+    border-left: 1px solid #2e2119;
 }
 #tray { border-left: none; }
 
 #clock {
     background: transparent;
-    color: #cba6f7;
+    color: #ff8f40;
 }
 
-/* status icons: plain text colour; mauve is the one accent, peach/red only for warnings */
+/* status icons: plain text colour; orange is the one accent, yellow/red only for warnings */
 #network,
 #bluetooth,
 #pulseaudio,
@@ -83,57 +83,57 @@ window#waybar {
     font-family: "MonaspiceNe Nerd Font Propo", sans-serif;
     padding: 0 8px;
     background: transparent;
-    color: #cdd6f4;
+    color: #f2e4d4;
 }
 
 #network.disconnected,
 #bluetooth.off,
 #bluetooth.disabled {
-    color: #6c7086;
+    color: #8a6f5a;
 }
 
 #custom-notification.notification,
 #custom-notification.inhibited-notification {
-    color: #cba6f7;
+    color: #ff8f40;
 }
 
 #custom-notification.dnd-none,
 #custom-notification.dnd-notification,
 #custom-notification.dnd-inhibited-none,
 #custom-notification.dnd-inhibited-notification {
-    color: #6c7086;
+    color: #8a6f5a;
 }
 
 #pulseaudio.muted {
-    color: #6c7086;
+    color: #8a6f5a;
 }
 
 #battery.charging {
-    color: #cba6f7;
+    color: #ff8f40;
 }
 
 #battery.warning:not(.charging) {
-    color: #fab387;
+    color: #ffd15c;
 }
 
 #battery.critical:not(.charging) {
-    background: #f38ba8;
+    background: #ff5a4a;
     color: #000000;
 }
 
 #custom-power {
     background: transparent;
-    color: #cba6f7;
+    color: #ff8f40;
 }
 
 tooltip {
-    background: #1e1e2e;
-    border: 2px solid #cba6f7;
+    background: #1a120c;
+    border: 2px solid #ff8f40;
     border-radius: 0;
 }
 
 tooltip label {
-    color: #cdd6f4;
+    color: #f2e4d4;
     font-weight: 400;
 }
 
@@ -141,17 +141,17 @@ tooltip label {
 #custom-fnosd {
     font-family: "MonaspiceNe Nerd Font Propo", sans-serif;
     padding: 0 10px;
-    background: #cba6f7;
+    background: #ff8f40;
     color: #000000;
 }
-#custom-fnosd.brightness { background: #f9e2af; }
-#custom-fnosd.volume     { background: #89b4fa; }
-#custom-fnosd.mic        { background: #a6e3a1; }
-#custom-fnosd.muted      { background: #45475a; color: #cdd6f4; }
-#custom-fnosd.media      { background: #fab387; }
-#custom-fnosd.mode-auto        { background: #cba6f7; }
-#custom-fnosd.mode-low-power   { background: #a6e3a1; }
-#custom-fnosd.mode-balanced    { background: #89b4fa; }
-#custom-fnosd.mode-dynamic     { background: #f9e2af; }
-#custom-fnosd.mode-performance { background: #f38ba8; }
-#custom-fnosd.auth { background: #f38ba8; color: #000000; }
+#custom-fnosd.brightness { background: #ffe08a; }
+#custom-fnosd.volume     { background: #ffb86b; }
+#custom-fnosd.mic        { background: #c9d46a; }
+#custom-fnosd.muted      { background: #46322a; color: #f2e4d4; }
+#custom-fnosd.media      { background: #ffd15c; }
+#custom-fnosd.mode-auto        { background: #ff8f40; }
+#custom-fnosd.mode-low-power   { background: #c9d46a; }
+#custom-fnosd.mode-balanced    { background: #ffb86b; }
+#custom-fnosd.mode-dynamic     { background: #ffe08a; }
+#custom-fnosd.mode-performance { background: #ff5a4a; }
+#custom-fnosd.auth { background: #ff5a4a; color: #000000; }

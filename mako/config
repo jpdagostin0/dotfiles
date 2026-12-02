@@ -1,12 +1,12 @@
-# Catppuccin Mocha / Mauve, OLED black. Popups top-right; the list lives in the bar
+# Orange accent, OLED black. Popups top-right; the list lives in the bar
 # (~/.config/hypr/notifmenu, opened by the waybar bell and Super+N).
 font=Inter Variable 11
 background-color=#000000
-text-color=#cdd6f4
-border-color=#cba6f7
-progress-color=over #313244
+text-color=#f2e4d4
+border-color=#ff8f40
+progress-color=over #2e2119
 border-size=2
-border-radius=10
+border-radius=0
 padding=12
 margin=10
 width=360
@@ -18,7 +18,7 @@ max-history=50
 on-notify=exec pkill -RTMIN+9 -x waybar
 
 [urgency=high]
-border-color=#fab387
+border-color=#ffd15c
 default-timeout=0
 
 [mode=do-not-disturb]

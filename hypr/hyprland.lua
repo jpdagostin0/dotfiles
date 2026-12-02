@@ -1,5 +1,5 @@
 -- Hyprland (Lua config, 0.56+) — converted from hyprland.conf with hyprlang2lua
--- dwm-style keys with Alt as mod; Catppuccin Mocha / Mauve, Papirus-Dark, Quintom cursor.
+-- dwm-style keys with Alt as mod; orange on OLED black (wm/bar/menus), Catppuccin GTK/Qt, Papirus-Dark, Quintom cursor.
 
 --############### Monitors ################
 -- Laptop panel at 2x (same as GNOME)
@@ -37,8 +37,8 @@ hl.gesture({
 
 --############### Keybinds (dwm-style, Alt) ################
 local mod = "ALT"
-local dmenu = "wmenu -i -f \"Inter Variable Bold 14\" -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000"
-local menu = "pkill -x wmenu || j4-dmenu-desktop --no-generic --term=ghostty --term-mode=kitty --dmenu='wmenu -i -f \"Inter Variable Bold 14\" -N 000000 -n cdd6f4 -M cba6f7 -m 000000 -S cba6f7 -s 000000'"
+local dmenu = "wmenu -i -f \"Inter Variable Bold 14\" -N 000000 -n f2e4d4 -M ff8f40 -m 000000 -S ff8f40 -s 000000"
+local menu = "pkill -x wmenu || j4-dmenu-desktop --no-generic --term=ghostty --term-mode=kitty --dmenu='wmenu -i -f \"Inter Variable Bold 14\" -N 000000 -n f2e4d4 -M ff8f40 -m 000000 -S ff8f40 -s 000000'"
 
 hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("ghostty"))
 hl.bind(mod .. " + p", hl.dsp.exec_cmd(menu))
@@ -167,21 +167,20 @@ hl.config({
     xwayland = {
         force_zero_scaling = true,
     },
-    -- simple-tiling: inner-gap 10, outer 5; rounded-windows: radius 15, border 4 (#746292)
+    -- simple-tiling: inner-gap 10, outer 5; rounded-windows: radius 15, border 4 (#6b4426)
     general = {
         gaps_in = 5,
         gaps_out = 10,
         border_size = 2,
         col = {
-            active_border = "rgb(cba6f7)",
-            inactive_border = "rgb(746292)",
+            active_border = "rgb(ff8f40)",
+            inactive_border = "rgb(6b4426)",
         },
         layout = "master",
         resize_on_border = true,
     },
     decoration = {
-        rounding = 10,
-        rounding_power = 2,
+        rounding = 0,
         shadow = {
             enabled = false,
         },
@@ -237,7 +236,8 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.5, bezier = "snap
 hl.animation({ leaf = "border",      enabled = true, speed = 3,   bezier = "outQuint" })
 hl.animation({ leaf = "fade",        enabled = true, speed = 2.5, bezier = "outQuint" })
 hl.animation({ leaf = "layers",      enabled = true, speed = 2.5, bezier = "outQuint", style = "fade" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 2.5, bezier = "snappy",   style = "slide" })
+hl.curve("fadeEase", { type = "bezier", points = { {0.4, 0}, {0.2, 1} } })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 3,   bezier = "fadeEase", style = "fade" })
 
 --############### Cube workspace switch (hyprimate plugin) ################
 -- Needs the self-built Hyprland 0.57.2 in ~/.local/opt/hypr057 (see /usr/local/bin/hyprland-session).
@@ -254,8 +254,9 @@ if ok_ver and type(hypr_ver) == "string" and hypr_ver:match("^0%.57") then
         decoration = { wobble = { enabled = false } },
         plugin = { hyprimate = {
             window = { enabled = false },   -- only the workspace cube, no liquid windows
+            -- workspace switch uses Hyprland's native fade; the plugin stays loaded for the overview
             workspace = {
-                enabled = true,
+                enabled = false,
                 style = "cube",
                 options = { cube = {
                     variant = "solid",       -- "inside_out" = inner walls of a room
