@@ -1,5 +1,10 @@
 # --- theme ---
-theme = Catppuccin Mocha
+theme = catppuccin-mocha
+# peach accent
+cursor-color = #fab387
+cursor-text = #1e1e2e
+selection-background = #fab387
+selection-foreground = #1e1e2e
 
 # --- font ---
 font-family = MonaspiceNe Nerd Font Mono
@@ -10,9 +15,9 @@ font-feature = liga
 
 # --- st-like: no chrome ---
 window-decoration = none
+background-opacity = 0.85
 gtk-titlebar = false
 gtk-tabs-location = hidden
-gtk-toolbar-style = flat
 window-padding-x = 2
 window-padding-y = 2
 window-padding-balance = true
@@ -21,7 +26,7 @@ window-theme = ghostty
 resize-overlay = never
 confirm-close-surface = false
 mouse-hide-while-typing = true
-app-notifications = no-clipboard-copy,no-config-reload
+app-notifications = no-clipboard-copy
 
 # --- cursor: steady block (st default) ---
 cursor-style = block
@@ -31,3 +36,14 @@ shell-integration-features = no-cursor
 # --- behaviour ---
 copy-on-select = clipboard
 scrollback-limit = 10000000
+
+# --- single-instance off: ghostty 1.1.3 (void) segfaults on window close, which killed every window ---
+gtk-single-instance = false
+
+# --- always start new windows in $HOME ---
+working-directory = home
+window-inherit-working-directory = false
+
+# --- always start new windows in $HOME ---
+working-directory = home
+window-inherit-working-directory = false
